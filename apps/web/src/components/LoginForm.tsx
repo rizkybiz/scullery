@@ -2,9 +2,8 @@
 
 import { useActionState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { loginAction } from '@/app/login/actions.ts'
+import FormField from './FormField.tsx'
 
 // The sign-in form. A Client Component only for useActionState, which supplies the pending
 // state and the error message the action returns. `next` rides along as a hidden field and
@@ -15,20 +14,14 @@ export default function LoginForm({ next }: { next: string }) {
   return (
     <form action={formAction} className="grid gap-4">
       <input type="hidden" name="next" value={next} />
-      <div className="grid gap-1.5">
-        <Label htmlFor="login-name">Name</Label>
-        <Input id="login-name" name="name" autoComplete="username" autoCapitalize="none" required />
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="login-password">Password</Label>
-        <Input
-          id="login-password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-        />
-      </div>
+      <FormField label="Name" name="name" autoComplete="username" autoCapitalize="none" required />
+      <FormField
+        label="Password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        required
+      />
       {state?.error && (
         <p
           role="alert"

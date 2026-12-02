@@ -1,6 +1,6 @@
 import { newStepRow, type StepRow } from '@/lib/forms/stepRow.ts'
 import FormField from './FormField.tsx'
-import { AddButton, More, RemoveButton } from './RowParts.tsx'
+import { AddButton, More, RemoveButton } from './RowControls.tsx'
 
 // The API's names for a step's fields, as they appear in its error locations.
 export type StepField = 'instruction' | 'timer_seconds' | 'section'
