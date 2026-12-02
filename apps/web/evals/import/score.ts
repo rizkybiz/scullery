@@ -1,7 +1,7 @@
 // Scores one import result against a case's expectations. Deterministic, no model involved.
 // Each check is one point and has a kind, so the report can say where a model goes wrong
 // (quantities, units, timers...) and not only how often.
-import type { Normalized } from '../../src/lib/import/normalize.ts'
+import type { Normalized } from '../../src/lib/workflows/importRecipe.ts'
 import type { Expect, IngredientExpect } from './cases.ts'
 
 export type Kind =

@@ -4,11 +4,11 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Fraunces } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
 import type { ReactNode } from 'react'
-import { deploymentTag } from '@/lib/deployment.ts'
+import { deploymentTag } from '@/lib/utils.ts'
 import '../index.css'
 
 // Every tab reads "Scullery", or "<page> · Scullery" once a page sets its own title. Outside
-// production a tag follows, for example "Scullery [preview · a1b2c3d]" (see lib/deployment.ts).
+// production a tag follows, for example "Scullery [preview · a1b2c3d]" (see lib/utils.ts).
 const tag = deploymentTag()
 
 // The headings' serif. next/font downloads it at build time and serves it from this app, so a

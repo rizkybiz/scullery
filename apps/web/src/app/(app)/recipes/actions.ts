@@ -4,7 +4,7 @@ import { updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { audit } from '@/lib/audit.ts'
 import { requireSession } from '@/lib/auth/dal.ts'
-import { isReadOnly, READ_ONLY_MESSAGE } from '@/lib/flags.ts'
+import { isReadOnly, READ_ONLY_MESSAGE } from '@/lib/utils.ts'
 import {
   buildRecipe,
   isRecipeFormInput,
