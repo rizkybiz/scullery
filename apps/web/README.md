@@ -244,7 +244,7 @@ apps/web/src/
   lib/api/             server-only API client, data access layer, Cloud Run sign-in
   lib/auth/            sessions, password hashes, users, requireSession()
   lib/audit.ts         one-line JSON audit log entries
-  lib/flags.ts         the READ_ONLY kill switch
+  lib/utils.ts         shared helpers: class names, kill switches, deployment tag, recipe display
   lib/forms/           form logic (pure functions)
   lib/workflows/       the import as a durable Workflow run
   lib/workflows/import/  its pipeline: fetch, structure, normalize

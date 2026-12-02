@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { getRecipe, type Recipe } from '@/lib/api/recipes.ts'
 import { requireSession } from '@/lib/auth/dal.ts'
-import { formatTimer, groupBySection, ingredientLine, webAddress } from '@/lib/recipeDisplay.ts'
+import { formatTimer, groupBySection, ingredientLine, webAddress } from '@/lib/utils.ts'
 
 type RecipeResult =
   { state: 'success'; recipe: Recipe | null } | { state: 'error'; message: string }
