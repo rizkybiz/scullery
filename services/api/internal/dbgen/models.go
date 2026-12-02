@@ -11,6 +11,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type AllowedUser struct {
+	ID        uuid.UUID
+	Email     string
+	GoogleSub *string
+	AddedBy   string
+	AddedAt   time.Time
+	RevokedAt *time.Time
+}
+
 type Food struct {
 	ID              uuid.UUID
 	Name            string

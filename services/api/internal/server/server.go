@@ -50,6 +50,7 @@ func newAPI(version string, deps Deps) (*http.ServeMux, huma.API) {
 	registerHealth(api, version)
 	registerUnits(api, deps)
 	registerRecipes(api, deps)
+	registerAllowedUsers(api, deps)
 	return mux, api
 }
 
