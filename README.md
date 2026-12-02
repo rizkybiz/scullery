@@ -160,6 +160,82 @@ and messy recipes, fractions, ranges, a non-recipe that must be refused, and a p
 page. The results chose the models: Flash-Lite 325/329 in 1.9 s as primary, nano 327/329 in
 14.4 s as fallback.
 
+### The next step: an eve agent for chat (design, not built yet)
+
+The import is a fixed pipeline, so it needs no agent. People also want to **talk to the app**: find
+a recipe, import one from the web, change a recipe, scale it, and set timers while cooking. That
+is open-ended, so it gets an [eve](https://eve.dev) agent in a collapsible panel on the right,
+beside the import rather than replacing it.
+
+```mermaid
+flowchart TB
+  subgraph BR [Browser]
+    PANEL[Chat panel on the right]
+    PAGE[Recipe page with servings and timers]
+  end
+  subgraph VC [Vercel]
+    CH[eve channel checks the sign-in cookie]
+    subgraph AG [eve agent]
+      SES[Durable session runs on Workflow]
+      TL[Tools]
+    end
+    IMP[Import Workflow with three steps]
+    SAVE[Save route in the Next app]
+    GW[AI Gateway]
+  end
+  M1[Primary model]
+  M2[Fallback model]
+  WEB[Web search]
+  API[Go API on Cloud Run]
+
+  PANEL -->|messages| CH
+  CH --> SES
+  SES -->|model calls| GW
+  GW --> M1
+  GW -->|fallback| M2
+  SES --> TL
+  TL -->|read recipes| API
+  TL -->|find recipes| WEB
+  TL -->|start import| IMP
+  IMP -->|structured draft| GW
+  TL -->|saves after approval| SAVE
+  SAVE -->|validated write| API
+  SES -.->|answers and approval prompts| PANEL
+  PANEL -->|scale and timers| PAGE
+  SAVE -.->|cache refreshed| PAGE
+```
+
+Read it from the top: the browser talks only to Vercel. The chat panel sends messages to the eve
+channel, which checks the same sign-in cookie as the rest of the app. The agent's session is a
+durable Workflow run, so it survives a restart or a redeploy while it waits for a person. Every
+model call goes through AI Gateway, which picks the model. Tools are the only way the agent touches
+anything else: the Go API (read only), web search, the existing import Workflow, and the save route.
+
+| What the person asks | What the agent does | Where it stops |
+|---|---|---|
+| Find a recipe I saved | Searches and reads recipes through the Go API | Read only |
+| Find a recipe online and import it | Searches the web, shows several options, starts the **existing import Workflow** for the chosen one | The draft fills the form, and a person saves |
+| Change this recipe | Proposes edits, and eve **pauses for approval** showing the actual before and after | The approved save goes through the save route |
+| Serve more people | Calls plain code to scale quantities, shown on the page | A view only, unless saved |
+| Set a timer for this step | Asks the page to start a timer from the step's `timer_seconds` | A person taps Start, which also lets the browser play the sound |
+
+**Why a save route inside the Next app.** The approved save has to refresh the cached pages
+(`updateTag` works only in Server Actions, so the route uses `revalidateTag` with `expire: 0`) and
+has to enforce the same rules as a recipe typed by hand: the signed-in user, the `READ_ONLY` kill
+switch, validation, keeping the fields the form does not edit, and an audit entry. The agent decides
+and eve asks for approval; the app does the write. After a save, the panel refreshes the open page.
+
+**What changes about safety.** The import model has no tools, so a hostile page could do nothing
+but fill a schema. This agent reads web results and has tools, so the defences move: web pages are
+fetched only through the guarded import code, no tool writes without approval, the approval shows
+the data that will be saved rather than the model's summary, and a stale approval is rejected if the
+recipe changed after it was proposed.
+
+**Not decided yet, to be settled by a spike before any of this is built:** whether eve runs beside
+`withWorkflow` in this app, how the route knows a request came from the agent and for which user,
+which web search tool works with AI Gateway and the free tier, how eve sends actions such as a timer
+back to the page, and how often the fallback model is used for chat.
+
 ## 5. Try it
 
 Open https://scullery-chi.vercel.app, read the overview, then **Open the app** and sign in.
