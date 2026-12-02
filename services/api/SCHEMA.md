@@ -1,6 +1,6 @@
-# Scullery schema (migration 0001)
+# Scullery schema (migrations 0001, 0002)
 
-Source of truth: `migrations/0001_init.sql`. This file is the guided tour.
+Source of truth: `migrations/`. This file is the guided tour.
 
 ## Relationships
 
@@ -54,6 +54,12 @@ Source of truth: `migrations/0001_init.sql`. This file is the guided tour.
 | Table | What a row is | Worth knowing |
 |---|---|---|
 | `pantry_item` | One purchase or lot of a food | `status` (in_stock/low/out) is the main signal. `quantity` is optional (and needs a unit when present). Several rows per food are allowed. |
+
+**Sign-in**
+
+| Table | What a row is | Worth knowing |
+|---|---|---|
+| `allowed_user` | One Google account an admin has let sign in (migration 0002) | Not a user table: the admin and reviewer still sign in with a password held in the web app. `email` is lowercase and unique. `google_sub` is empty until the first sign-in, then pinned, because an email can be reassigned and a sub cannot. Revoking sets `revoked_at`; rows are never deleted. |
 
 ## Decisions baked in
 

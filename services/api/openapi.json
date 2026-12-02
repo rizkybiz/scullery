@@ -1,6 +1,81 @@
 {
   "components": {
     "schemas": {
+      "AllowUserInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "added_by": {
+            "description": "Who is adding it: the signed-in admin's name, kept for the record.",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "email": {
+            "description": "The Google account to let in. Stored lowercase.",
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "added_by"
+        ],
+        "type": "object"
+      },
+      "AllowedUser": {
+        "additionalProperties": false,
+        "properties": {
+          "added_at": {
+            "description": "When the email was added, or last let back in after a revoke.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "added_by": {
+            "description": "Who added the email.",
+            "examples": [
+              "admin"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "description": "The Google account's email, lowercase.",
+            "examples": [
+              "cook@example.com"
+            ],
+            "type": "string"
+          },
+          "google_sub": {
+            "description": "Google's id for the person, pinned at their first sign-in. Null until then.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "Identifies the entry. Use it to revoke.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "revoked_at": {
+            "description": "When access was taken away. Null while the person is allowed.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "google_sub",
+          "added_by",
+          "added_at",
+          "revoked_at"
+        ],
+        "type": "object"
+      },
       "ErrorDetail": {
         "additionalProperties": false,
         "properties": {
@@ -207,6 +282,25 @@
           "total",
           "limit",
           "offset"
+        ],
+        "type": "object"
+      },
+      "ListAllowedUsersOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "users": {
+            "description": "Everyone ever added: people with access first, then revoked ones, each by email.",
+            "items": {
+              "$ref": "#/components/schemas/AllowedUser"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "users"
         ],
         "type": "object"
       },
@@ -573,6 +667,28 @@
         ],
         "type": "object"
       },
+      "RecordSignInInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "description": "The email Google verified.",
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          },
+          "google_sub": {
+            "description": "Google's id for the person (the ID token's sub claim).",
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "google_sub"
+        ],
+        "type": "object"
+      },
       "Step": {
         "additionalProperties": false,
         "properties": {
@@ -726,6 +842,198 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/allowed-users": {
+      "get": {
+        "description": "For the admin's access page. Includes revoked entries, so the record of who had access is kept.",
+        "operationId": "list-allowed-users",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListAllowedUsersOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List who may sign in with Google",
+        "tags": [
+          "allowed-users"
+        ]
+      },
+      "post": {
+        "description": "Adds the email, or lets back in one that was revoked (keeping its pinned Google id). Adding someone already allowed changes nothing.",
+        "operationId": "allow-user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllowUserInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowedUser"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Let an email sign in with Google",
+        "tags": [
+          "allowed-users"
+        ]
+      }
+    },
+    "/allowed-users/sign-in": {
+      "post": {
+        "description": "Called by the web app after Google has verified someone. Succeeds only for a current entry whose pinned Google id is this one, or not yet set (it is pinned now). Otherwise 403: do not sign them in.",
+        "operationId": "record-sign-in",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordSignInInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowedUser"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Check a Google sign-in against the list",
+        "tags": [
+          "allowed-users"
+        ]
+      }
+    },
+    "/allowed-users/{id}": {
+      "delete": {
+        "description": "Marks the entry revoked; it stays listed. Their signed-in session, if any, lasts until it expires.",
+        "operationId": "revoke-user",
+        "parameters": [
+          {
+            "description": "The entry to revoke, as listed.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "The entry to revoke, as listed.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Take away someone's Google sign-in",
+        "tags": [
+          "allowed-users"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "get-health",
