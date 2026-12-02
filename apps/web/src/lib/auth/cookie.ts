@@ -23,6 +23,18 @@ export function sessionCookie(env: Env = process.env) {
   }
 }
 
+// The short-lived cookie that carries a Google sign-in from "Continue with Google" to Google's
+// callback: a signed token holding the state, nonce and PKCE verifier (see google.ts). Lax, so
+// the browser sends it when Google redirects back to us; the cookie is gone after ten minutes.
+export const GOOGLE_LOGIN_SECONDS = 10 * 60
+export function googleLoginCookie(env: Env = process.env) {
+  const { options, name } = sessionCookie(env)
+  return {
+    name: name.replace('scullery-session', 'scullery-google-login'),
+    options: { ...options, maxAge: GOOGLE_LOGIN_SECONDS },
+  }
+}
+
 // The key the session tokens are signed with. A missing secret must stop everything
 // loudly: carrying on would mean every request is unauthenticated, or worse, signed with
 // nothing.
