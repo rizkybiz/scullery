@@ -234,7 +234,9 @@ recipe changed after it was proposed.
 **Not decided yet, to be settled by a spike before any of this is built:** whether eve runs beside
 `withWorkflow` in this app, how the route knows a request came from the agent and for which user,
 which web search tool works with AI Gateway and the free tier, how eve sends actions such as a timer
-back to the page, and how often the fallback model is used for chat.
+back to the page, how often the fallback model is used for chat, whether the agent's tools can sign
+in to the Go API the way the web app does (the token code is `server-only` today), and how recipe
+text already stored from imported pages is kept from steering the agent when a tool reads it.
 
 ## 5. Try it
 
