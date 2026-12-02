@@ -10,12 +10,12 @@ import { GatewayError } from '@ai-sdk/gateway'
 import { FatalError, RetryableError } from 'workflow'
 import type { NewRecipe } from '../api/recipes.ts'
 import type { Unit } from '../api/units.ts'
-import { fetchPage, PageFetchError } from '../import/fetchPage.ts'
-import { isPermanent } from '../import/gatewayError.ts'
-import { normalizeDraft } from '../import/normalize.ts'
-import type { Draft } from '../import/schema.ts'
-import { sourceFromHtml, sourceFromText, type ImportSource } from '../import/source.ts'
-import { structureRecipe } from '../import/structure.ts'
+import { fetchPage, PageFetchError } from './import/fetchPage.ts'
+import { isPermanent } from './import/gatewayError.ts'
+import { normalizeDraft } from './import/normalize.ts'
+import type { Draft } from './import/schema.ts'
+import { sourceFromHtml, sourceFromText, type ImportSource } from './import/source.ts'
+import { structureRecipe } from './import/structure.ts'
 
 export type ImportInput = { kind: 'url'; url: string } | { kind: 'text'; text: string }
 

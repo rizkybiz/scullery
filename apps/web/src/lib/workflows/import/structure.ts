@@ -1,7 +1,7 @@
 // The one model call of an import: source text in, structured draft out, through AI Gateway.
 // No tools are offered, so the model can only answer in the schema; it cannot fetch, save or act.
 import { generateText, Output } from 'ai'
-import type { Unit } from '../api/units.ts'
+import type { Unit } from '../../api/units.ts'
 import { IMPORT_FALLBACK_MODELS, IMPORT_MODEL } from './models.ts'
 import { IMPORT_INSTRUCTIONS, importPrompt } from './prompt.ts'
 import { draftSchema, type Draft } from './schema.ts'

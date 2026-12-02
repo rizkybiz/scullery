@@ -2,7 +2,7 @@
 // it passed the schema, but values can still be out of range, too long or inconsistent. Every rule
 // here is the API's own (services/api), applied so the draft the person sees is one the API would
 // accept, plus a few tidy-ups the spike showed models need. Plain logic, no framework imports.
-import type { NewRecipe } from '../api/recipes.ts'
+import type { NewRecipe } from '../../api/recipes.ts'
 import type { Draft } from './schema.ts'
 import { parseIsoDuration, type ImportSource } from './source.ts'
 

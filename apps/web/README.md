@@ -208,7 +208,7 @@ requests only from this app.
   `startImportAction` (session and input checked, cached units passed in), which starts the run
   and returns its id at once; the panel polls `GET /api/import/<runId>` every 1.5 s. The run's
   steps: read the source (fetch the link through `fetchPage`'s SSRF guard, or take the text), one
-  model call (`lib/import/structure.ts`), normalize. It never saves: the draft re-mounts the recipe
+  model call (`lib/workflows/import/structure.ts`), normalize. It never saves: the draft re-mounts the recipe
   form, and the person saves with the form's normal Save. Expected outcomes (not a recipe, a page
   that cannot be fetched) come back as values; timeouts and 5xx are retried; permanent Gateway
   refusals fail at once (the spike saw one retried three times).
@@ -246,8 +246,8 @@ apps/web/src/
   lib/audit.ts         one-line JSON audit log entries
   lib/flags.ts         the READ_ONLY kill switch
   lib/forms/           form logic (pure functions)
-  lib/import/          the import pipeline: fetch, structure, normalize
   lib/workflows/       the import as a durable Workflow run
+  lib/workflows/import/  its pipeline: fetch, structure, normalize
   components/          shared components (client components marked 'use client')
   proxy.ts             first gate: redirects to /login without a valid cookie
 ```
@@ -259,10 +259,10 @@ Three folders, and a rule for each:
 - **`components/`** holds React components, one per file, named for what the component is
   (`RecipeForm`, `UserMenu`). Components are flat; `components/ui/` is the shadcn primitives.
 - **`lib/`** holds everything else: helpers, the API client, auth, form logic, the import
-  pipeline and the Workflow that runs it. A folder in `lib/` is a concern (`lib/import`), not a
+  pipeline and the Workflow that runs it. A folder in `lib/` is a concern (`lib/workflows/import`), not a
   kind of file.
 
-Cross-folder imports use `@/` (`@/lib/audit.ts`). The import pipeline in `lib/import` and the
+Cross-folder imports use `@/` (`@/lib/audit.ts`). The import pipeline in `lib/workflows/import` and the
 eval scripts use relative paths, because the scripts run under plain `node`, which does not read
 tsconfig `paths`.
 

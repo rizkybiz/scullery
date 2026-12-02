@@ -1,6 +1,6 @@
 // The instructions and the message for one import. Plain strings, so the eval set and the app send
 // exactly the same prompt.
-import type { Unit } from '../api/units.ts'
+import type { Unit } from '../../api/units.ts'
 import { renderSource, type ImportSource } from './source.ts'
 
 // The source is untrusted: a recipe page can contain anything, including text written to steer a

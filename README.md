@@ -117,9 +117,9 @@ sequenceDiagram
 |---|---|---|
 | Start | [`recipes/import/actions.ts`](apps/web/src/app/%28app%29/recipes/import/actions.ts) | A Server Action: checks the session and the kill switches, validates the input, loads the API's unit list, calls `start()` and returns the run id in milliseconds |
 | The run | [`lib/workflows/importRecipe.ts`](apps/web/src/lib/workflows/importRecipe.ts) | `'use workflow'` function calling three `'use step'` functions: read, structure, tidy |
-| Step 1: read | [`lib/import/fetchPage.ts`](apps/web/src/lib/import/fetchPage.ts), [`source.ts`](apps/web/src/lib/import/source.ts) | Fetches a link (public addresses only, 3 redirects, 10 s, 2 MB), then shrinks it: the page's schema.org JSON-LD recipe if it has one, else its visible text, capped at 20,000 characters |
-| Step 2: structure | [`lib/import/structure.ts`](apps/web/src/lib/import/structure.ts), [`prompt.ts`](apps/web/src/lib/import/prompt.ts), [`schema.ts`](apps/web/src/lib/import/schema.ts), [`models.ts`](apps/web/src/lib/import/models.ts) | One AI SDK `generateText` call with `Output.object`, sent to AI Gateway |
-| Step 3: tidy | [`lib/import/normalize.ts`](apps/web/src/lib/import/normalize.ts) | Treats the answer as untrusted input: applies the API's limits, keeps a unit only if the source spells it, fills times from the source's own durations |
+| Step 1: read | [`lib/workflows/import/fetchPage.ts`](apps/web/src/lib/workflows/import/fetchPage.ts), [`source.ts`](apps/web/src/lib/workflows/import/source.ts) | Fetches a link (public addresses only, 3 redirects, 10 s, 2 MB), then shrinks it: the page's schema.org JSON-LD recipe if it has one, else its visible text, capped at 20,000 characters |
+| Step 2: structure | [`lib/workflows/import/structure.ts`](apps/web/src/lib/workflows/import/structure.ts), [`prompt.ts`](apps/web/src/lib/workflows/import/prompt.ts), [`schema.ts`](apps/web/src/lib/workflows/import/schema.ts), [`models.ts`](apps/web/src/lib/workflows/import/models.ts) | One AI SDK `generateText` call with `Output.object`, sent to AI Gateway |
+| Step 3: tidy | [`lib/workflows/import/normalize.ts`](apps/web/src/lib/workflows/import/normalize.ts) | Treats the answer as untrusted input: applies the API's limits, keeps a unit only if the source spells it, fills times from the source's own durations |
 | Status | [`api/import/[runId]/route.ts`](apps/web/src/app/api/import/[runId]/route.ts) | Signed-in `GET` the panel polls: running, done with the draft, or failed in plain words |
 
 **How Workflow is used.** Each step's result is recorded, so a crash or a redeploy resumes from the
@@ -136,7 +136,7 @@ the AI SDK, which sends it to AI Gateway. Gateway authenticates with the deploym
 there is **no AI or provider key** anywhere in the app. The fallback, `openai/gpt-5-nano`, is a
 Gateway routing option (`providerOptions.gateway.models`), so Gateway retries the other model itself
 and the app only sees which one answered. That model's name goes in the audit log and in the note
-on the form. Swapping a provider or a model is a one-line change in [`models.ts`](apps/web/src/lib/import/models.ts),
+on the form. Swapping a provider or a model is a one-line change in [`models.ts`](apps/web/src/lib/workflows/import/models.ts),
 gated by the eval set below.
 
 **Guardrails.** The page is untrusted, and a recipe page can say anything, including "ignore your
@@ -144,7 +144,7 @@ instructions". Four defences, strongest first:
 
 1. **The model has no tools.** It can only fill the schema: it cannot fetch, save or call anything,
    and the schema limits units to the API's own list.
-2. **The app checks the answer** ([`normalize.ts`](apps/web/src/lib/import/normalize.ts)) before it
+2. **The app checks the answer** ([`normalize.ts`](apps/web/src/lib/workflows/import/normalize.ts)) before it
    reaches the form.
 3. **A person approves every draft.** The run never saves; the form's normal Save does, through the
    same validation as a recipe typed by hand.
