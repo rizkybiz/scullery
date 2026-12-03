@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import GoogleButton from '@/components/GoogleButton.tsx'
 import LoginForm from '@/components/LoginForm.tsx'
 import { getSession } from '@/lib/auth/dal.ts'
 import { googleClient } from '@/lib/auth/google.ts'
@@ -52,9 +52,7 @@ async function LoginContent({
       {googleClient() && (
         <>
           <p className="text-center text-sm text-muted-foreground">or</p>
-          <Button asChild variant="outline" className="w-full">
-            <a href={`/login/google?next=${encodeURIComponent(next)}`}>Continue with Google</a>
-          </Button>
+          <GoogleButton next={next} />
         </>
       )}
     </div>
