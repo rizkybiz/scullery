@@ -2,9 +2,11 @@ import { BookOpen, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense, type ReactNode } from 'react'
 import ApiStatus from '@/components/ApiStatus.tsx'
+import SuePane, { SueButton } from '@/components/SuePane.tsx'
 import TabLink from '@/components/TabLink.tsx'
 import ThemeSwitch from '@/components/ThemeSwitch.tsx'
 import UserMenu from '@/components/UserMenu.tsx'
+import { isSueEnabled } from '@/lib/utils.ts'
 
 // The frame around every signed-in page: a header, the current page, and a tab bar along
 // the bottom (within thumb reach on an iPad): Recipes and New. Week and Shopping tabs will join
@@ -15,8 +17,9 @@ import UserMenu from '@/components/UserMenu.tsx'
 // that depend on the request (the API status, and who is signed in) each sit in their own
 // <Suspense>, so the frame itself stays part of the static shell.
 export default function AppLayout({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-dvh flex-col">
+  const sue = isSueEnabled()
+  const frame = (
+    <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
       <header className="flex items-center gap-3 border-b bg-background px-4 py-1">
         <Link
           href="/recipes"
@@ -27,6 +30,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <div className="ml-auto">
           <ThemeSwitch />
         </div>
+        {sue && <SueButton placement="header" />}
         <Suspense fallback={null}>
           <UserMenu />
         </Suspense>
@@ -55,7 +59,16 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <Plus aria-hidden="true" className="size-5" />
           New
         </TabLink>
+        {sue && <SueButton placement="tabbar" />}
       </nav>
+    </div>
+  )
+  if (!sue) return frame
+  // The page and Sue's pane, side by side. The page's column takes whatever width is left.
+  return (
+    <div className="flex">
+      {frame}
+      <SuePane />
     </div>
   )
 }

@@ -274,6 +274,10 @@ Cross-folder imports use `@/` (`@/lib/audit.ts`). `importRecipe.ts` and the
 eval scripts use relative paths, because the scripts run under plain `node`, which does not read
 tsconfig `paths`.
 
+Sue's pane (`components/SuePane.tsx`) is the empty shell for the coming chat agent: a
+resizable pane beside the page on wide screens, a full-screen sheet on narrow ones. It shows
+only when `SUE_ENABLED` is on at build time.
+
 ### Security rules for this app
 
 1. The browser never calls the Scullery API.

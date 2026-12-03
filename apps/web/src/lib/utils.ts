@@ -61,6 +61,12 @@ export function isImportDisabled(env: Env = process.env): boolean {
 export const IMPORT_DISABLED_MESSAGE =
   'Importing is turned off right now. You can still type a recipe in below.'
 
+// Sue's pane is still an empty shell, so it shows only where SUE_ENABLED is on. Unlike the
+// switches above, off is the default.
+export function isSueEnabled(env: Env = process.env): boolean {
+  return isOn(env['SUE_ENABLED'])
+}
+
 // ----------------------------------------------------------------------------------------------
 // 3. Deployment tag
 // ----------------------------------------------------------------------------------------------
