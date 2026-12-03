@@ -34,3 +34,17 @@ export async function requireSession(): Promise<Session> {
   if (!session) redirect('/login')
   return session
 }
+
+// The admin is the password sign-in named "admin", and nobody else: not the reviewer, and
+// not a Google sign-in, whatever its email.
+export function isAdmin(session: Session): boolean {
+  return session.provider === 'password' && session.name === 'admin'
+}
+
+// requireAdmin is requireSession for the access list. Someone signed in without the right
+// is sent to their recipes; like requireSession, it must not be inside a try/catch.
+export async function requireAdmin(): Promise<Session> {
+  const session = await requireSession()
+  if (!isAdmin(session)) redirect('/recipes')
+  return session
+}
