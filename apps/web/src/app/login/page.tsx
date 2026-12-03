@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { Card } from '@/components/ui/card'
@@ -48,12 +49,26 @@ async function LoginContent({
           {PROBLEMS[problem]}
         </p>
       )}
-      <LoginForm next={next} />
-      {googleClient() && (
+      {googleClient() ? (
         <>
-          <hr />
           <GoogleButton next={next} />
+          <hr />
+          {/* A native <details>, so folding needs no state or JavaScript. */}
+          <details className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+              Sign in with a local account
+              <ChevronDown
+                aria-hidden="true"
+                className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              />
+            </summary>
+            <div className="pt-2">
+              <LoginForm next={next} />
+            </div>
+          </details>
         </>
+      ) : (
+        <LoginForm next={next} />
       )}
     </div>
   )
