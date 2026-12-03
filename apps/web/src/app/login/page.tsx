@@ -1,8 +1,10 @@
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { Card } from '@/components/ui/card'
+import GoogleButton from '@/components/GoogleButton.tsx'
 import LoginForm from '@/components/LoginForm.tsx'
 import { getSession } from '@/lib/auth/dal.ts'
+import { googleClient } from '@/lib/auth/google.ts'
 import { safeNext } from '@/lib/auth/redirect.ts'
 
 // The sign-in page. The heading is part of the static shell; the form streams in behind
@@ -35,5 +37,30 @@ async function LoginContent({
   // Already signed in: nothing to do here.
   if (await getSession()) redirect(next)
 
-  return <LoginForm next={next} />
+  const problem = Array.isArray(params.error) ? params.error[0] : params.error
+  return (
+    <div className="grid gap-4">
+      {problem && Object.hasOwn(PROBLEMS, problem) && (
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+        >
+          {PROBLEMS[problem]}
+        </p>
+      )}
+      <LoginForm next={next} />
+      {googleClient() && (
+        <>
+          <hr />
+          <GoogleButton next={next} />
+        </>
+      )}
+    </div>
+  )
+}
+
+// What ?error= may say, by the code the Google callback sends. Anything else shows nothing.
+const PROBLEMS: Record<string, string> = {
+  'not-allowed': 'That Google account is not on the list. Ask the admin to add it.',
+  google: 'Google sign-in did not work. Try again.',
 }

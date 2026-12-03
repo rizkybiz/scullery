@@ -58,6 +58,12 @@ requests only from this app.
   `?next=` is followed only if it is a path on this site. Pages live in two route groups:
   `(app)` has the frame (header, tabs, API status, sign-out) and the login page has none,
   so signed-out visitors never trigger an API call (measured: 0 calls, against 1 signed in).
+  Google sign-in (`/login/google`, `/login/google/callback`) is the same OpenID Connect
+  code flow with PKCE, written by hand in `src/lib/auth/google.ts`: a signed ten-minute
+  cookie carries the state, nonce and PKCE verifier, the ID token is checked against
+  Google's keys (issuer, audience, nonce, verified email), and the API's allowed list
+  (`recordSignIn`) decides who gets in and pins their Google id on first sign-in. The
+  session is the same cookie, with `provider: 'google'` and the email as the name.
   The plain logic is in `src/lib/auth` with no framework imports. It was attack-tested
   outside the repo: tampered and forged tokens, `alg: none`, another algorithm, expiry, and
   a list of open-redirect tricks.

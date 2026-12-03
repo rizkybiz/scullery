@@ -8,7 +8,7 @@ export const SESSION_SECONDS = 8 * 60 * 60 // eight hours
 
 const MIN_SECRET_LENGTH = 32
 
-function keyFrom(secret: string): Uint8Array {
+export function keyFrom(secret: string): Uint8Array {
   // A short secret can be guessed offline from a stolen token, so refuse one.
   if (secret.length < MIN_SECRET_LENGTH) {
     throw new Error(`AUTH_SECRET must be at least ${MIN_SECRET_LENGTH} characters.`)
@@ -16,14 +16,18 @@ function keyFrom(secret: string): Uint8Array {
   return new TextEncoder().encode(secret)
 }
 
-export type Session = { name: string }
+// `provider` is how they signed in: 'password' (the admin and reviewer) or 'google' (someone
+// on the allowed list, whose `name` is their email). Cookies signed before this claim existed
+// were all password sign-ins, so a missing claim reads as 'password'.
+export type Session = { name: string; provider: 'password' | 'google' }
 
 export async function signSession(
   name: string,
   secret: string,
+  provider: Session['provider'] = 'password',
   nowSeconds = Math.floor(Date.now() / 1000),
 ): Promise<string> {
-  return new SignJWT({})
+  return new SignJWT({ provider })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(name)
     .setIssuedAt(nowSeconds)
@@ -44,7 +48,8 @@ export async function verifySession(
       algorithms: ['HS256'], // never accept "none" or an algorithm of the sender's choosing
       currentDate: now,
     })
-    return typeof payload.sub === 'string' && payload.sub !== '' ? { name: payload.sub } : null
+    if (typeof payload.sub !== 'string' || payload.sub === '') return null
+    return { name: payload.sub, provider: payload.provider === 'google' ? 'google' : 'password' }
   } catch {
     return null
   }
