@@ -51,7 +51,7 @@ async function LoginContent({
       <LoginForm next={next} />
       {googleClient() && (
         <>
-          <p className="text-center text-sm text-muted-foreground">or</p>
+          <hr />
           <GoogleButton next={next} />
         </>
       )}
