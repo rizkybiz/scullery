@@ -64,6 +64,9 @@ requests only from this app.
   Google's keys (issuer, audience, nonce, verified email), and the API's allowed list
   (`recordSignIn`) decides who gets in and pins their Google id on first sign-in. The
   session is the same cookie, with `provider: 'google'` and the email as the name.
+  The allowed list is managed at `/admin/access`, which only the password sign-in named
+  `admin` can open (`requireAdmin`, checked by the page and by both of its actions).
+  `READ_ONLY` blocks changes to it, and each change is written to the audit log.
   The plain logic is in `src/lib/auth` with no framework imports. It was attack-tested
   outside the repo: tampered and forged tokens, `alg: none`, another algorithm, expiry, and
   a list of open-redirect tricks.

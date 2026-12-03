@@ -11,7 +11,7 @@ type FormFieldProps = {
   value?: string
   onChange?: (value: string) => void
   name?: string
-  type?: 'text' | 'number' | 'password'
+  type?: 'text' | 'number' | 'password' | 'email'
   autoComplete?: string
   autoCapitalize?: 'none'
   required?: boolean
@@ -22,7 +22,7 @@ type FormFieldProps = {
 
 // One labelled field: a label above an input (or a textarea), and the field's error below it,
 // linked by aria-describedby so a screen reader reads it with the field. Used by the recipe
-// form (controlled) and the sign-in form (uncontrolled).
+// form (controlled) and the sign-in and access forms (uncontrolled).
 export default function FormField({
   label,
   value,
