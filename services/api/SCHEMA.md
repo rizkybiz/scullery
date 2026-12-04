@@ -59,7 +59,7 @@ Source of truth: `migrations/`. This file is the guided tour.
 
 | Table | What a row is | Worth knowing |
 |---|---|---|
-| `allowed_user` | One Google account an admin has let sign in (migration 0002) | Not a user table: the admin and reviewer still sign in with a password held in the web app. `email` is lowercase and unique. `google_sub` is empty until the first sign-in, then pinned, because an email can be reassigned and a sub cannot. Revoking sets `revoked_at`; rows are never deleted. |
+| `allowed_user` | One Google account an admin has let sign in (migration 0002) | Not a user table: the admin and reviewer still sign in with a password held in the web app. `email` is lowercase and unique. `google_sub` is empty until the first sign-in, then pinned, because an email can be reassigned and a sub cannot. Revoking sets `revoked_at`; rows are never deleted. `role` (migration 0003) is `read`, `write` or `admin`, each including the one before; existing rows became `write`. |
 
 ## Decisions baked in
 

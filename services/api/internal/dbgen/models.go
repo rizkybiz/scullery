@@ -18,6 +18,7 @@ type AllowedUser struct {
 	AddedBy   string
 	AddedAt   time.Time
 	RevokedAt *time.Time
+	Role      string
 }
 
 type Food struct {

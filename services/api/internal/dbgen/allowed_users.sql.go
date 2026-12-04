@@ -12,25 +12,33 @@ import (
 )
 
 const allowUser = `-- name: AllowUser :one
-INSERT INTO allowed_user (id, email, added_by)
-VALUES ($1, $2, $3)
+INSERT INTO allowed_user (id, email, added_by, role)
+VALUES ($1, $2, $3, $4)
 ON CONFLICT (email) DO UPDATE
 SET revoked_at = NULL,
     added_by   = CASE WHEN allowed_user.revoked_at IS NULL THEN allowed_user.added_by ELSE EXCLUDED.added_by END,
-    added_at   = CASE WHEN allowed_user.revoked_at IS NULL THEN allowed_user.added_at ELSE now() END
-RETURNING id, email, google_sub, added_by, added_at, revoked_at
+    added_at   = CASE WHEN allowed_user.revoked_at IS NULL THEN allowed_user.added_at ELSE now() END,
+    role       = CASE WHEN allowed_user.revoked_at IS NULL THEN allowed_user.role ELSE EXCLUDED.role END
+RETURNING id, email, google_sub, added_by, added_at, revoked_at, role
 `
 
 type AllowUserParams struct {
 	ID      uuid.UUID
 	Email   string
 	AddedBy string
+	Role    string
 }
 
-// Adds an email, or lets back in one that was revoked. Someone already allowed is left as
-// they are (the no-op update still returns the row), so adding twice is harmless.
+// Adds an email, or lets back in one that was revoked, with the role given. Someone already
+// allowed is left as they are (the no-op update still returns the row), so adding twice is
+// harmless; changing a role is SetRole.
 func (q *Queries) AllowUser(ctx context.Context, arg AllowUserParams) (AllowedUser, error) {
-	row := q.db.QueryRow(ctx, allowUser, arg.ID, arg.Email, arg.AddedBy)
+	row := q.db.QueryRow(ctx, allowUser,
+		arg.ID,
+		arg.Email,
+		arg.AddedBy,
+		arg.Role,
+	)
 	var i AllowedUser
 	err := row.Scan(
 		&i.ID,
@@ -39,12 +47,36 @@ func (q *Queries) AllowUser(ctx context.Context, arg AllowUserParams) (AllowedUs
 		&i.AddedBy,
 		&i.AddedAt,
 		&i.RevokedAt,
+		&i.Role,
+	)
+	return i, err
+}
+
+const getCurrentUser = `-- name: GetCurrentUser :one
+SELECT id, email, google_sub, added_by, added_at, revoked_at, role
+FROM allowed_user
+WHERE email = $1 AND revoked_at IS NULL
+`
+
+// Someone who has access right now, by email: how the web app re-checks a role before it
+// changes anything. No row means they are not on the list, or were revoked.
+func (q *Queries) GetCurrentUser(ctx context.Context, email string) (AllowedUser, error) {
+	row := q.db.QueryRow(ctx, getCurrentUser, email)
+	var i AllowedUser
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.GoogleSub,
+		&i.AddedBy,
+		&i.AddedAt,
+		&i.RevokedAt,
+		&i.Role,
 	)
 	return i, err
 }
 
 const listAllowedUsers = `-- name: ListAllowedUsers :many
-SELECT id, email, google_sub, added_by, added_at, revoked_at
+SELECT id, email, google_sub, added_by, added_at, revoked_at, role
 FROM allowed_user
 ORDER BY revoked_at IS NOT NULL, email
 `
@@ -66,6 +98,7 @@ func (q *Queries) ListAllowedUsers(ctx context.Context) ([]AllowedUser, error) {
 			&i.AddedBy,
 			&i.AddedAt,
 			&i.RevokedAt,
+			&i.Role,
 		); err != nil {
 			return nil, err
 		}
@@ -83,7 +116,7 @@ SET google_sub = $2
 WHERE email = $1
   AND revoked_at IS NULL
   AND (google_sub IS NULL OR google_sub = $2)
-RETURNING id, email, google_sub, added_by, added_at, revoked_at
+RETURNING id, email, google_sub, added_by, added_at, revoked_at, role
 `
 
 type RecordSignInParams struct {
@@ -104,6 +137,7 @@ func (q *Queries) RecordSignIn(ctx context.Context, arg RecordSignInParams) (All
 		&i.AddedBy,
 		&i.AddedAt,
 		&i.RevokedAt,
+		&i.Role,
 	)
 	return i, err
 }
@@ -121,4 +155,32 @@ func (q *Queries) RevokeUser(ctx context.Context, id uuid.UUID) (int64, error) {
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const setRole = `-- name: SetRole :one
+UPDATE allowed_user
+SET role = $2
+WHERE id = $1 AND revoked_at IS NULL
+RETURNING id, email, google_sub, added_by, added_at, revoked_at, role
+`
+
+type SetRoleParams struct {
+	ID   uuid.UUID
+	Role string
+}
+
+// Changes what a current person may do. No row means nobody with access has that id.
+func (q *Queries) SetRole(ctx context.Context, arg SetRoleParams) (AllowedUser, error) {
+	row := q.db.QueryRow(ctx, setRole, arg.ID, arg.Role)
+	var i AllowedUser
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.GoogleSub,
+		&i.AddedBy,
+		&i.AddedAt,
+		&i.RevokedAt,
+		&i.Role,
+	)
+	return i, err
 }
