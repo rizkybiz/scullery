@@ -4,7 +4,6 @@ import { Suspense, type ReactNode } from 'react'
 import ApiStatus from '@/components/ApiStatus.tsx'
 import SuePane, { SueButton } from '@/components/SuePane.tsx'
 import TabLink from '@/components/TabLink.tsx'
-import ThemeSwitch from '@/components/ThemeSwitch.tsx'
 import UserMenu from '@/components/UserMenu.tsx'
 import { isSueEnabled } from '@/lib/utils.ts'
 
@@ -27,13 +26,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         >
           Scullery
         </Link>
-        <div className="ml-auto">
-          <ThemeSwitch />
+        <div className="ml-auto flex items-center gap-2">
+          {sue && <SueButton placement="header" />}
+          {/* The fallback holds the initial's place, so the header does not shift. */}
+          <Suspense fallback={<span className="size-11" />}>
+            <UserMenu />
+          </Suspense>
         </div>
-        {sue && <SueButton placement="header" />}
-        <Suspense fallback={null}>
-          <UserMenu />
-        </Suspense>
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
