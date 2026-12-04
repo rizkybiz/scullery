@@ -2,7 +2,7 @@
 @import 'tailwindcss';
 
 /* Dark mode is a class on <html>, set by next-themes (root layout): "dark" or "light", from the
-   person's choice in the header, or from the device setting until they choose. Tailwind's dark:
+   person's choice (the overview's header switch, or the account menu), or from the device setting until they choose. Tailwind's dark:
    variant and the dark palette below both key off it. */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -31,6 +31,9 @@
   --input: oklch(0.82 0.022 72);
   --ring: oklch(0.6 0.13 40);
   --success: oklch(0.55 0.12 150);
+  /* The band naming who is signed in, atop the account menu: darker than the menu itself. */
+  --menu-header: var(--foreground);
+  --menu-header-foreground: var(--background);
   /* The tab bar's height, not counting the iPad's home-indicator inset. */
   --tabbar-height: 3.5rem;
 }
@@ -51,6 +54,8 @@
   --input: oklch(0.4 0.018 60);
   --ring: oklch(0.72 0.12 45);
   --success: oklch(0.72 0.13 150);
+  --menu-header: oklch(0.14 0.01 60);
+  --menu-header-foreground: var(--foreground);
 }
 
 /* The names Tailwind's utilities use (bg-primary, rounded-lg, font-display...), pointing at the
@@ -75,6 +80,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-success: var(--success);
+  --color-menu-header: var(--menu-header);
+  --color-menu-header-foreground: var(--menu-header-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
