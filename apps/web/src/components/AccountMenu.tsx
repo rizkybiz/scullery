@@ -3,7 +3,7 @@
 import { LogOut, SunMoon, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useTheme } from 'next-themes'
-import { startTransition } from 'react'
+import { startTransition, useRef } from 'react'
 import { ThemePill } from '@/components/ThemeSwitch.tsx'
 import {
   DropdownMenu,
@@ -31,10 +31,22 @@ export default function AccountMenu({
 }) {
   const { resolvedTheme, setTheme } = useTheme()
   const dark = resolvedTheme === 'dark'
+  // Closing a menu hands focus back to the initial, which draws the focus ring around it. A
+  // keyboard user needs that to know where they are; after a mouse or finger it is just a stray
+  // outline. So remember which was used last.
+  const byKeyboard = useRef(false)
+  const usedKeyboard = () => {
+    byKeyboard.current = true
+  }
+  const usedPointer = () => {
+    byKeyboard.current = false
+  }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        onKeyDown={usedKeyboard}
+        onPointerDown={usedPointer}
         aria-label={`Account menu for ${name}`}
         className="inline-flex size-11 shrink-0 items-center justify-center rounded-full"
       >
@@ -42,7 +54,17 @@ export default function AccountMenu({
           {name.charAt(0)}
         </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64 p-0">
+      <DropdownMenuContent
+        align="end"
+        className="w-64 p-0"
+        onKeyDown={usedKeyboard}
+        onEscapeKeyDown={usedKeyboard}
+        onPointerDown={usedPointer}
+        onPointerDownOutside={usedPointer}
+        onCloseAutoFocus={(event) => {
+          if (!byKeyboard.current) event.preventDefault()
+        }}
+      >
         <DropdownMenuLabel className="bg-menu-header px-3 py-2.5 text-menu-header-foreground">
           <span className="block break-all">{name}</span>
           <span className="block text-xs font-normal opacity-80">{detail}</span>
