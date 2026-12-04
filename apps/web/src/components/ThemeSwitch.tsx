@@ -15,7 +15,7 @@ const useHydrated = () =>
     () => false,
   )
 
-// The light/dark switch in the header: a pill with a knob. The word on it is the mode it
+// The light/dark switch: a pill with a knob. The word on it is the mode it
 // switches TO, so a light page shows "Dark" and a dark page shows "Light". It is a button, not
 // a role="switch": its visible word changes with the state, and a switch's name should not. Its
 // accessible name ("Switch to dark mode") contains the visible word, as WCAG 2.5.3 asks.
@@ -28,11 +28,10 @@ export default function ThemeSwitch() {
   const dark = resolvedTheme === 'dark'
   const target = dark ? 'light' : 'dark'
 
-  const pill = 'relative block h-8 w-[5.5rem] rounded-full border bg-muted'
   if (!hydrated) {
     return (
       <span className="inline-flex h-11 items-center" aria-hidden="true">
-        <span className={pill} />
+        <span className={PILL} />
       </span>
     )
   }
@@ -44,30 +43,39 @@ export default function ThemeSwitch() {
       aria-label={`Switch to ${target} mode`}
       className="group inline-flex h-11 items-center rounded-full"
     >
-      <span className={cn(pill, 'transition-colors group-hover:border-ring')}>
-        {/* The knob: left with a sun on a light page, right with a moon on a dark one. */}
-        <span
-          className={cn(
-            'absolute top-[3px] left-0.5 flex size-6 items-center justify-center rounded-full bg-background shadow-sm transition-transform motion-reduce:transition-none',
-            dark && 'translate-x-[3.625rem]',
-          )}
-        >
-          {dark ? (
-            <Moon aria-hidden="true" className="size-3.5" />
-          ) : (
-            <Sun aria-hidden="true" className="size-3.5" />
-          )}
-        </span>
-        {/* The word, on the side the knob is not. */}
-        <span
-          className={cn(
-            'absolute inset-y-0 flex items-center text-xs font-medium text-muted-foreground capitalize',
-            dark ? 'left-2.5' : 'right-2.5',
-          )}
-        >
-          {target}
-        </span>
-      </span>
+      <ThemePill dark={dark} />
     </button>
+  )
+}
+
+const PILL = 'relative block h-8 w-[5.5rem] rounded-full border bg-muted'
+
+// The switch's picture, without the button: the account menu draws it inside a menu item.
+export function ThemePill({ dark }: { dark: boolean }) {
+  return (
+    <span className={cn(PILL, 'transition-colors group-hover:border-ring')}>
+      {/* The knob: left with a sun on a light page, right with a moon on a dark one. */}
+      <span
+        className={cn(
+          'absolute top-[3px] left-0.5 flex size-6 items-center justify-center rounded-full bg-background shadow-sm transition-transform motion-reduce:transition-none',
+          dark && 'translate-x-[3.625rem]',
+        )}
+      >
+        {dark ? (
+          <Moon aria-hidden="true" className="size-3.5 text-foreground" />
+        ) : (
+          <Sun aria-hidden="true" className="size-3.5 text-foreground" />
+        )}
+      </span>
+      {/* The word, on the side the knob is not: the mode it switches to. */}
+      <span
+        className={cn(
+          'absolute inset-y-0 flex items-center text-xs font-medium text-muted-foreground capitalize',
+          dark ? 'left-2.5' : 'right-2.5',
+        )}
+      >
+        {dark ? 'light' : 'dark'}
+      </span>
+    </span>
   )
 }

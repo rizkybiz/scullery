@@ -1,9 +1,10 @@
 'use client'
 
-import { LogOut, Moon, Sun, Users } from 'lucide-react'
+import { LogOut, SunMoon, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useTheme } from 'next-themes'
 import { startTransition } from 'react'
+import { ThemePill } from '@/components/ThemeSwitch.tsx'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,7 +16,7 @@ import {
 import { logoutAction } from '@/app/login/actions.ts'
 
 // The round initial in the header. It opens a menu: who is signed in on a dark band, then what
-// they can do (Access for the admin, light/dark, Sign out) on the lighter menu below.
+// they can do (Access for the admin, the light/dark slider, Sign out) on the lighter menu below.
 //
 // A Client Component because the open menu and the theme exist only in the browser. The menu's
 // content is rendered only once opened, so reading the theme here cannot mismatch the server.
@@ -30,7 +31,6 @@ export default function AccountMenu({
 }) {
   const { resolvedTheme, setTheme } = useTheme()
   const dark = resolvedTheme === 'dark'
-  const ThemeIcon = dark ? Sun : Moon
 
   return (
     <DropdownMenu>
@@ -59,9 +59,21 @@ export default function AccountMenu({
               </Link>
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onSelect={() => setTheme(dark ? 'light' : 'dark')}>
-            <ThemeIcon aria-hidden="true" />
-            {dark ? 'Light mode' : 'Dark mode'}
+          {/* The same slider as the overview's header, as a menu item so the arrow keys reach it.
+              preventDefault keeps the menu open, so the knob is seen to move. */}
+          <DropdownMenuItem
+            aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}
+            className="group"
+            onSelect={(event) => {
+              event.preventDefault()
+              setTheme(dark ? 'light' : 'dark')
+            }}
+          >
+            <SunMoon aria-hidden="true" />
+            Theme
+            <span className="ml-auto">
+              <ThemePill dark={dark} />
+            </span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => startTransition(() => logoutAction())}>
