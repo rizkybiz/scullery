@@ -2,10 +2,11 @@
 
 import { ChefHat, X } from 'lucide-react'
 import { useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react'
+import SueChat from '@/components/SueChat.tsx'
 import { Button } from '@/components/ui/button'
 
-// Sue, the sous chef: a pane on the right of every signed-in page. This is the empty shell;
-// the chat will go where the placeholder is.
+// Sue, the sous chef: a pane on the right of every signed-in page, holding the chat
+// (SueChat).
 //
 // On a wide screen it sits beside the page, which gets narrower, and its left edge can be
 // dragged (or moved with the arrow keys) to resize it. On a narrow screen it covers the page.
@@ -167,12 +168,7 @@ export default function SuePane() {
             <X aria-hidden="true" />
           </Button>
         </div>
-        <div className="flex flex-1 items-center justify-center overflow-y-auto px-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            Sue, your sous chef, isn&apos;t in the kitchen yet. Soon you can ask for recipes,
-            changes, bigger batches and timers here.
-          </p>
-        </div>
+        <SueChat />
       </div>
     </aside>
   )
