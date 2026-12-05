@@ -163,10 +163,10 @@ requests only from this app.
   user sees their own change immediately.
 - _Why:_ a static shell around cached data, with dynamic parts streamed in, gives
   fast pages without losing freshness.
-- _Worked example (API status in the header):_ `ApiStatus` is an async Server
+- _Worked example (API status in the footer):_ `ApiStatus` is an async Server
   Component that calls the API on every request, so it cannot be part of the
-  prerendered shell. The layout wraps it in `<Suspense>`: the header and tab bar
-  are prerendered, the fallback ("API: checking...") sits in the shell, and the live
+  prerendered shell. The layout wraps it in `<Suspense>`: the rest of the frame
+  is prerendered, the fallback ("API: checking...") sits in the shell, and the live
   status streams in at request time. `next build` reports the routes as
   `Partial Prerender`: static HTML with dynamic, server-streamed content. If the API
   is down, the status line shows an error and the rest of the page is unaffected,

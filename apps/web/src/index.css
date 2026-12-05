@@ -40,8 +40,6 @@
   /* The band naming who is signed in, atop the account menu. */
   --menu-header: var(--header);
   --menu-header-foreground: var(--header-foreground);
-  /* The tab bar's height, not counting the iPad's home-indicator inset. */
-  --tabbar-height: 3.5rem;
 }
 
 .dark {

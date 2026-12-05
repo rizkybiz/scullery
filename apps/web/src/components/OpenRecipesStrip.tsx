@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils'
 // to the top of the screen, so switching does not mean scrolling back up a long recipe. With
 // nothing open it takes no room.
 //
-// Reading the path (usePathname) needs <Suspense> with Cache Components; see TabLink.
+// Reading the path (usePathname) is request-time data, so with Cache Components it needs
+// <Suspense>.
 export default function OpenRecipesStrip() {
   return (
     <Suspense fallback={null}>

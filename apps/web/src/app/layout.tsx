@@ -42,7 +42,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-// Only what every page shares. The frame around the signed-in pages (header, tab bar) lives
+// Only what every page shares. The frame around the signed-in pages (header, open recipes) lives
 // in the (app) route group's layout, so the login page does not get it, and does not call
 // the API for the status line either.
 export default function RootLayout({ children }: { children: ReactNode }) {
