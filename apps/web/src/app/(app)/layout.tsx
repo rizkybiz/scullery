@@ -2,14 +2,15 @@ import { BookOpen, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense, type ReactNode } from 'react'
 import ApiStatus from '@/components/ApiStatus.tsx'
+import OpenRecipesStrip from '@/components/OpenRecipesStrip.tsx'
 import SuePane, { SueButton } from '@/components/SuePane.tsx'
 import TabLink from '@/components/TabLink.tsx'
 import UserMenu from '@/components/UserMenu.tsx'
 import WritersOnly from '@/components/WritersOnly.tsx'
 import { isSueEnabled } from '@/lib/utils.ts'
 
-// The frame around every signed-in page: a header, the current page, and a tab bar along
-// the bottom (within thumb reach on an iPad): Recipes and New. Week and Shopping tabs will join
+// The frame around every signed-in page: a header, the strip of open recipes, the current
+// page, and a tab bar along the bottom (within thumb reach on an iPad): Recipes and New. Week and Shopping tabs will join
 // them when those features exist.
 //
 // This is a Server Component: it runs on the server and ships no JavaScript of its own.
@@ -35,6 +36,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </Suspense>
         </div>
       </header>
+
+      <OpenRecipesStrip />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
 

@@ -261,6 +261,7 @@ apps/web/src/
   lib/audit.ts         one-line JSON audit log entries
   lib/utils.ts         shared helpers: class names, kill switches, deployment tag, recipe display
   lib/forms/           form logic (pure functions)
+  lib/openRecipes.ts   the list of open recipes, kept in the browser
   lib/workflows/       importRecipe.ts: the whole import in one file, in the order it runs
   components/          shared components (client components marked 'use client')
   proxy.ts             first gate: redirects to /login without a valid cookie
@@ -279,6 +280,10 @@ Three folders, and a rule for each:
 Cross-folder imports use `@/` (`@/lib/audit.ts`). `importRecipe.ts` and the
 eval scripts use relative paths, because the scripts run under plain `node`, which does not read
 tsconfig `paths`.
+
+Recipes you view stay open as tabs under the header (`components/OpenRecipesStrip.tsx`), up to
+six, for a meal with several recipes. The list is kept in `localStorage` on that device and
+cleared by signing out.
 
 Sue's pane (`components/SuePane.tsx`) is the empty shell for the coming chat agent: a
 resizable pane beside the page on wide screens, a full-screen sheet on narrow ones. It shows

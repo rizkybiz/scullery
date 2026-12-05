@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { logoutAction } from '@/app/login/actions.ts'
+import { closeAllRecipes } from '@/lib/openRecipes.ts'
 
 // The round initial in the header. It opens a menu: who is signed in on a dark band, then what
 // they can do (Users for an admin, the light/dark slider, Sign out) on the lighter menu below.
@@ -95,7 +96,14 @@ export default function AccountMenu({
             </span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => startTransition(() => logoutAction())}>
+          {/* The open recipes are kept in this browser, so they go too: the next person to
+              sign in here should not see them. */}
+          <DropdownMenuItem
+            onSelect={() => {
+              closeAllRecipes()
+              startTransition(() => logoutAction())
+            }}
+          >
             <LogOut aria-hidden="true" />
             Sign out
           </DropdownMenuItem>

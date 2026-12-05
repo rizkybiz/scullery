@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Fragment, Suspense } from 'react'
 import BackLink from '@/components/BackLink.tsx'
 import RecipeActions from '@/components/RecipeActions.tsx'
+import RememberOpenRecipe from '@/components/RememberOpenRecipe.tsx'
 import WritersOnly from '@/components/WritersOnly.tsx'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -78,6 +79,7 @@ async function RecipeView({ params }: { params: PageProps<'/recipes/[id]'>['para
 
   return (
     <article className="space-y-8">
+      <RememberOpenRecipe id={recipe.id} title={recipe.title} />
       <header className="space-y-4">
         <div className="flex flex-wrap items-start gap-2">
           <h1 className="min-w-0 flex-1">
@@ -91,7 +93,7 @@ async function RecipeView({ params }: { params: PageProps<'/recipes/[id]'>['para
             )}
           </h1>
           <WritersOnly>
-            <RecipeActions id={recipe.id} />
+            <RecipeActions id={recipe.id} title={recipe.title} />
           </WritersOnly>
         </div>
         {recipe.description && (
