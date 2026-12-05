@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { NextResponse, type NextRequest } from 'next/server'
 import { audit } from '@/lib/audit.ts'
-import { authSecret, googleLoginCookie, sessionCookie } from '@/lib/auth/cookie.ts'
+import { authSecret, expiredCookie, googleLoginCookie, sessionCookie } from '@/lib/auth/cookie.ts'
 import { finishGoogleLogin } from '@/lib/auth/google.ts'
 import { safeNext } from '@/lib/auth/redirect.ts'
 import { signSession } from '@/lib/auth/session.ts'
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     { code: searchParams.get('code'), state: searchParams.get('state') },
   )
   // One use only, whatever happened.
-  store.delete({ name: attempt.name, path: attempt.options.path })
+  store.set(expiredCookie(attempt))
   if (!identity) {
     audit('login.failed', { provider: 'google', reason: 'google-check-failed' })
     return back('google')
