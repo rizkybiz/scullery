@@ -3,8 +3,9 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { audit } from '@/lib/audit.ts'
-import { authSecret, sessionCookie } from '@/lib/auth/cookie.ts'
+import { authSecret, expiredCookie, sessionCookie } from '@/lib/auth/cookie.ts'
 import { safeNext } from '@/lib/auth/redirect.ts'
+import { localRole } from '@/lib/auth/roles.ts'
 import { signSession } from '@/lib/auth/session.ts'
 import { checkLogin, loadUsers } from '@/lib/auth/users.ts'
 
@@ -43,7 +44,11 @@ export async function loginAction(_previous: LoginState, formData: FormData): Pr
   }
 
   const cookie = sessionCookie()
-  ;(await cookies()).set(cookie.name, await signSession(user, authSecret()), cookie.options)
+  ;(await cookies()).set(
+    cookie.name,
+    await signSession({ name: user, provider: 'password', role: localRole(user) }, authSecret()),
+    cookie.options,
+  )
   audit('login.succeeded', { user })
 
   // redirect() works by throwing, so it comes last and outside any try/catch.
@@ -53,8 +58,7 @@ export async function loginAction(_previous: LoginState, formData: FormData): Pr
 // logoutAction ends the session. The token itself is not "cancelled" (it is stateless), but
 // the browser forgets it; it expires on its own after eight hours either way.
 export async function logoutAction(): Promise<void> {
-  const cookie = sessionCookie()
-  ;(await cookies()).delete({ name: cookie.name, path: cookie.options.path })
+  ;(await cookies()).set(expiredCookie(sessionCookie()))
   audit('logout')
   redirect('/login')
 }

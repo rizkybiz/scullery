@@ -5,6 +5,7 @@ import ApiStatus from '@/components/ApiStatus.tsx'
 import SuePane, { SueButton } from '@/components/SuePane.tsx'
 import TabLink from '@/components/TabLink.tsx'
 import UserMenu from '@/components/UserMenu.tsx'
+import WritersOnly from '@/components/WritersOnly.tsx'
 import { isSueEnabled } from '@/lib/utils.ts'
 
 // The frame around every signed-in page: a header, the current page, and a tab bar along
@@ -12,9 +13,9 @@ import { isSueEnabled } from '@/lib/utils.ts'
 // them when those features exist.
 //
 // This is a Server Component: it runs on the server and ships no JavaScript of its own.
-// `children` is the slot where Next renders whichever page matches the URL. The two pieces
-// that depend on the request (the API status, and who is signed in) each sit in their own
-// <Suspense>, so the frame itself stays part of the static shell.
+// `children` is the slot where Next renders whichever page matches the URL. The pieces that
+// depend on the request (the API status, who is signed in, and whether they may write) each
+// sit in their own <Suspense>, so the frame itself stays part of the static shell.
 export default function AppLayout({ children }: { children: ReactNode }) {
   const sue = isSueEnabled()
   const frame = (
@@ -54,10 +55,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <BookOpen aria-hidden="true" className="size-5" />
           Recipes
         </TabLink>
-        <TabLink href="/recipes/new" prefix="/recipes/new">
-          <Plus aria-hidden="true" className="size-5" />
-          New
-        </TabLink>
+        {/* Only for someone who may write. The fallback holds its place. */}
+        <Suspense fallback={<span className="flex-1" />}>
+          <WritersOnly>
+            <TabLink href="/recipes/new" prefix="/recipes/new">
+              <Plus aria-hidden="true" className="size-5" />
+              New
+            </TabLink>
+          </WritersOnly>
+        </Suspense>
         {sue && <SueButton placement="tabbar" />}
       </nav>
     </div>

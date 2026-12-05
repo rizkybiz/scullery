@@ -302,8 +302,8 @@ The ones that matter most; each is explained in full, with what it would take to
 
 - **AI Gateway free tier: 5 requests a minute per model, team-wide.** A burst falls back to the
   slower model (about 15 s), then waits. A real launch buys credits or brings its own key.
-- **Sign-in is two fixed accounts,** with a per-IP rate limit and no per-user quotas or lockout.
-  A real product would use an identity provider.
+- **Sign-in is deliberately small:** two password accounts plus Google accounts an admin adds with
+  a read, write or admin role, a per-IP rate limit, and no per-user quotas or lockout.
 - **Last save wins** when two people edit one recipe; there is no version check yet.
 - **DNS rebinding** could, in theory, slip a link fetch past the private-address check. Accepted
   because these functions run outside Google Cloud and the API trusts identity, not network position.

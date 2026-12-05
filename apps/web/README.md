@@ -49,8 +49,8 @@ requests only from this app.
   in the browser bundle (`.next/static`).
 - _Worked example (sign-in):_ two fixed users, `admin` and `reviewer`, each configured by one
   environment variable holding a password HASH (scrypt, from Node's standard library; the
-  cost is stored in the hash). Both have the same permissions; two exist so one can be
-  revoked, and so the log says who did what. Sign-in sets a signed token (HS256, `jose`)
+  cost is stored in the hash). Two exist so one can be revoked, and so the log says who did
+  what. Sign-in sets a signed token (HS256, `jose`)
   in an `httpOnly`, `sameSite=lax` cookie that lasts 8 hours, `Secure` and `__Host-` on
   Vercel. The token is stateless, so there is no session table; revoking everyone means
   changing `AUTH_SECRET`. A failed sign-in always says "Invalid name or password.", an
@@ -63,10 +63,16 @@ requests only from this app.
   cookie carries the state, nonce and PKCE verifier, the ID token is checked against
   Google's keys (issuer, audience, nonce, verified email), and the API's allowed list
   (`recordSignIn`) decides who gets in and pins their Google id on first sign-in. The
-  session is the same cookie, with `provider: 'google'` and the email as the name.
-  The allowed list is managed at `/admin/access`, which only the password sign-in named
-  `admin` can open (`requireAdmin`, checked by the page and by both of its actions).
-  `READ_ONLY` blocks changes to it, and each change is written to the audit log.
+  session is the same cookie, with `provider: 'google'`, the email as the name, and the
+  role the list gave them.
+  Roles stack: **read** (see recipes), **write** (also create, edit, delete and import) and
+  **admin** (also manage users, at `/admin/users`). The password account `admin` is an admin
+  and `reviewer` has write (`src/lib/auth/roles.ts`); everyone else's role is on the API's
+  list. Menus and pages go by the role in the cookie. Anything that changes data, and the
+  Users page, asks the list again (`mayNow`, `requireAdmin` in `dal.ts`), so a revoke or a
+  demotion applies at once. Nobody can change or revoke their own entry. The web app
+  enforces all this; the Go API records the roles.
+  `READ_ONLY` blocks changes to the list, and each change is written to the audit log.
   The plain logic is in `src/lib/auth` with no framework imports. It was attack-tested
   outside the repo: tampered and forged tokens, `alg: none`, another algorithm, expiry, and
   a list of open-redirect tricks.
@@ -287,7 +293,8 @@ only when `SUE_ENABLED` is on at build time.
 
 ### Known limitations
 
-- **Sign-in is deliberately minimal.** Two fixed users, no sign-up, no password reset. The
+- **Sign-in is deliberately minimal.** Two fixed password accounts and Google accounts an
+  admin adds; no sign-up, no password reset. The
   only brake on guessing is the Firewall rate limit (10 attempts per minute per IP). Its
   counters are per region, so an attacker spread across regions gets roughly 10 per minute
   in each, and there is no account lockout. That is acceptable for 12+ character passwords

@@ -16,18 +16,18 @@ import {
 import { logoutAction } from '@/app/login/actions.ts'
 
 // The round initial in the header. It opens a menu: who is signed in on a dark band, then what
-// they can do (Access for the admin, the light/dark slider, Sign out) on the lighter menu below.
+// they can do (Users for an admin, the light/dark slider, Sign out) on the lighter menu below.
 //
 // A Client Component because the open menu and the theme exist only in the browser. The menu's
 // content is rendered only once opened, so reading the theme here cannot mismatch the server.
 export default function AccountMenu({
   name,
   detail,
-  canManageAccess,
+  canManageUsers,
 }: {
   name: string
   detail: string
-  canManageAccess: boolean
+  canManageUsers: boolean
 }) {
   const { resolvedTheme, setTheme } = useTheme()
   const dark = resolvedTheme === 'dark'
@@ -70,14 +70,11 @@ export default function AccountMenu({
           <span className="block text-xs font-normal opacity-80">{detail}</span>
         </DropdownMenuLabel>
         <div className="p-1">
-          {canManageAccess && (
+          {canManageUsers && (
             <DropdownMenuItem asChild>
-              <Link
-                href="/admin/access"
-                className="text-foreground no-underline hover:no-underline"
-              >
+              <Link href="/admin/users" className="text-foreground no-underline hover:no-underline">
                 <Users aria-hidden="true" />
-                Access
+                Users
               </Link>
             </DropdownMenuItem>
           )}

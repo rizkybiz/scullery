@@ -35,6 +35,13 @@ export function googleLoginCookie(env: Env = process.env) {
   }
 }
 
+// The settings that make a browser drop one of these cookies. They must be the ones it was set
+// with, not just the name and path: a browser ignores any Set-Cookie for a "__Host-" cookie
+// that lacks Secure, so a bare delete leaves the person signed in on Vercel.
+export function expiredCookie({ name, options }: ReturnType<typeof sessionCookie>) {
+  return { name, value: '', ...options, maxAge: 0 }
+}
+
 // The key the session tokens are signed with. A missing secret must stop everything
 // loudly: carrying on would mean every request is unauthenticated, or worse, signed with
 // nothing.

@@ -3,7 +3,7 @@ import { connection } from 'next/server'
 import { Suspense } from 'react'
 import NewRecipeEditor from '@/components/NewRecipeEditor.tsx'
 import { listUnits, type Unit } from '@/lib/api/units.ts'
-import { requireSession } from '@/lib/auth/dal.ts'
+import { requireWriter } from '@/lib/auth/dal.ts'
 import { isImportDisabled } from '@/lib/utils.ts'
 
 // The page itself is a static shell: a link, a heading and a fallback. The form (with the
@@ -36,7 +36,7 @@ async function NewRecipeForm() {
   // while building the site (the units are cached and need no request data), which
   // would make `next build` depend on the API being reachable.
   await connection()
-  await requireSession() // before any data: the proxy is a first gate, not the boundary
+  await requireWriter() // before any data: the proxy is a first gate, not the boundary
   const units = await readUnits()
   return <NewRecipeEditor units={units} importEnabled={!isImportDisabled()} />
 }

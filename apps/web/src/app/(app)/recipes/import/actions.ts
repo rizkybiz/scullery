@@ -3,7 +3,8 @@
 import { start } from 'workflow/api'
 import { audit } from '@/lib/audit.ts'
 import { listUnits, type Unit } from '@/lib/api/units.ts'
-import { requireSession } from '@/lib/auth/dal.ts'
+import { mayNow, requireSession } from '@/lib/auth/dal.ts'
+import { NOT_ALLOWED_MESSAGE } from '@/lib/auth/roles.ts'
 import { IMPORT_DISABLED_MESSAGE, isImportDisabled } from '@/lib/utils.ts'
 import { MAX_SOURCE_CHARS } from '@/lib/workflows/importRecipe.ts'
 import { importRecipeWorkflow, type ImportInput } from '@/lib/workflows/importRecipe.ts'
@@ -45,6 +46,11 @@ export async function startImportAction(
   if (isImportDisabled()) {
     audit('import.refused', { user: session.name, reason: 'disabled' })
     return { error: IMPORT_DISABLED_MESSAGE }
+  }
+  // An import spends money and leads to a new recipe, so it needs write.
+  if (!(await mayNow(session, 'write'))) {
+    audit('import.refused', { user: session.name, reason: 'not-allowed' })
+    return { error: NOT_ALLOWED_MESSAGE }
   }
   const input = readInput(value)
   if (typeof input === 'string') return { error: input }
