@@ -6,56 +6,64 @@
    variant and the dark palette below both key off it. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* The palette: "kitchen notebook". Warm paper, dark ink, one terracotta accent. Each colour is a
+/* The palette: "enamelware", the look of an old kitchen mug. White enamel, a cobalt rim, dark
+   blue ink, and tomato for what should catch the eye (favourites, timers). Each colour is a
    variable so the dark palette only has to redefine them; shadcn/ui's components read the same
-   names (bg-card, text-muted-foreground, ring-ring...). oklch: lightness, chroma, hue. */
+   names (bg-card, text-muted-foreground, ring-ring...). */
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
-  --background: oklch(0.975 0.012 85); /* paper */
-  --foreground: oklch(0.25 0.02 50); /* ink */
-  --card: oklch(0.99 0.007 85);
+  --radius: 0.75rem;
+  --background: #f7f8f5; /* enamel */
+  --foreground: #14224a; /* ink */
+  --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.52 0.13 40); /* terracotta */
-  --primary-foreground: oklch(0.985 0.005 85);
-  --secondary: oklch(0.935 0.018 80);
+  --primary: #1f3f91; /* cobalt */
+  --primary-foreground: #ffffff;
+  --secondary: #e7ebf6;
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.945 0.015 80);
-  --muted-foreground: oklch(0.47 0.025 55);
-  --accent: oklch(0.925 0.025 70);
+  --muted: #edf0f5;
+  --muted-foreground: #55607d;
+  --accent: #e1e7f7;
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.52 0.19 27);
-  --border: oklch(0.87 0.02 75);
-  --input: oklch(0.82 0.022 72);
-  --ring: oklch(0.6 0.13 40);
-  --success: oklch(0.55 0.12 150);
-  /* The band naming who is signed in, atop the account menu: darker than the menu itself. */
-  --menu-header: var(--foreground);
-  --menu-header-foreground: var(--background);
+  --destructive: #b3261e;
+  --border: #c5cbe0;
+  --input: #aab3d1;
+  --ring: #1f3f91;
+  --success: #1d7a4c;
+  --tomato: #c23a22;
+  /* The cobalt rim: the header and the strip of open recipes under it. */
+  --header: #1f3f91;
+  --header-foreground: #ffffff;
+  --header-tab: #34549f;
+  /* The band naming who is signed in, atop the account menu. */
+  --menu-header: var(--header);
+  --menu-header-foreground: var(--header-foreground);
   /* The tab bar's height, not counting the iPad's home-indicator inset. */
   --tabbar-height: 3.5rem;
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.2 0.012 60); /* charcoal */
-  --foreground: oklch(0.93 0.015 80);
-  --card: oklch(0.24 0.014 60);
-  --primary: oklch(0.72 0.12 45);
-  --primary-foreground: oklch(0.2 0.02 50);
-  --secondary: oklch(0.29 0.015 60);
-  --muted: oklch(0.27 0.014 60);
-  --muted-foreground: oklch(0.74 0.02 70);
-  --accent: oklch(0.32 0.02 55);
-  --destructive: oklch(0.68 0.17 27);
-  --border: oklch(0.34 0.015 60);
-  --input: oklch(0.4 0.018 60);
-  --ring: oklch(0.72 0.12 45);
-  --success: oklch(0.72 0.13 150);
-  --menu-header: oklch(0.14 0.01 60);
-  --menu-header-foreground: var(--foreground);
+  --background: #10162e;
+  --foreground: #eef0f8;
+  --card: #1a2347;
+  /* Lighter than the rim, so that cobalt text and links stay readable on navy. */
+  --primary: #a9bcff;
+  --primary-foreground: #10162e;
+  --secondary: #25305c;
+  --muted: #1f284e;
+  --muted-foreground: #aeb7d6;
+  --accent: #2c3867;
+  --destructive: #ff7b72;
+  --border: #35427a;
+  --input: #46549a;
+  --ring: #a9bcff;
+  --success: #5fd39a;
+  --tomato: #ff8a72;
+  --header: #4b69c6;
+  --header-tab: #3c56a8;
 }
 
 /* The names Tailwind's utilities use (bg-primary, rounded-lg, font-display...), pointing at the
@@ -80,19 +88,23 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-success: var(--success);
+  --color-tomato: var(--tomato);
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
+  --color-header-tab: var(--header-tab);
   --color-menu-header: var(--menu-header);
   --color-menu-header-foreground: var(--menu-header-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  /* Fraunces comes from next/font (root layout), which names the family at build time and
-     exposes it as --font-fraunces on <html>. */
-  --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Both fonts come from next/font (root layout), which names each family at build time and
+     exposes it as a variable on <html>. */
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-instrument), system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-/* The page itself: paper and ink, serif headings, and one focus ring for everything. */
+/* The page itself: ink on enamel, heavy headings, and one focus ring for everything. */
 @layer base {
   * {
     @apply border-border;
@@ -103,10 +115,10 @@
   h1,
   h2,
   h3 {
-    @apply font-display font-semibold tracking-tight text-balance;
+    @apply font-display font-bold tracking-tight text-balance;
   }
   h1 {
-    @apply text-3xl sm:text-4xl;
+    @apply text-3xl font-extrabold sm:text-4xl;
   }
   h2 {
     @apply text-xl sm:text-2xl;

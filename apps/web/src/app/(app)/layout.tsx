@@ -21,10 +21,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const sue = isSueEnabled()
   const frame = (
     <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-      <header className="flex items-center gap-3 border-b bg-background px-4 py-1">
+      {/* --ring: the cobalt focus ring would not show on the cobalt rim. */}
+      <header className="flex items-center gap-3 bg-header px-4 py-1 text-header-foreground [--ring:var(--header-foreground)]">
         <Link
           href="/recipes"
-          className="inline-flex min-h-11 items-center font-display text-xl font-semibold text-foreground no-underline hover:no-underline"
+          className="inline-flex min-h-11 items-center font-display text-xl font-extrabold text-header-foreground lowercase no-underline hover:no-underline"
         >
           Scullery
         </Link>

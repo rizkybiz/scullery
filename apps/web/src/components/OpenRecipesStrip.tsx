@@ -54,9 +54,9 @@ function Strip() {
   return (
     <nav
       aria-label="Open recipes"
-      className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur"
+      className="sticky top-0 z-10 bg-header text-header-foreground [--ring:var(--header-foreground)]"
     >
-      <ul className="flex gap-1.5 overflow-x-auto px-4 py-1.5">
+      <ul className="flex gap-1.5 overflow-x-auto px-4 pt-1">
         {open.map((recipe, index) => {
           const href = `/recipes/${recipe.id}`
           const here = pathname === href || pathname.startsWith(`${href}/`)
@@ -65,14 +65,15 @@ function Strip() {
               key={recipe.id}
               ref={here ? current : undefined}
               className={cn(
-                'flex shrink-0 items-center rounded-lg border bg-muted text-muted-foreground',
-                here && 'border-primary bg-card text-foreground',
+                // The current tab is cut from the page below it; the others sit back on the rim.
+                'flex shrink-0 items-center rounded-t-lg bg-header-tab',
+                here && 'bg-background text-foreground [--ring:var(--foreground)]',
               )}
             >
               <Link
                 href={href}
                 aria-current={here ? 'page' : undefined}
-                className="flex min-h-11 max-w-48 items-center rounded-l-lg pl-3 text-sm font-medium text-inherit no-underline hover:text-foreground hover:no-underline"
+                className="flex min-h-11 max-w-48 items-center rounded-tl-lg pl-3 text-sm font-medium text-inherit no-underline hover:no-underline focus-visible:-outline-offset-2"
               >
                 <span className="truncate">{recipe.title}</span>
               </Link>
@@ -80,7 +81,7 @@ function Strip() {
                 type="button"
                 aria-label={`Close ${recipe.title}`}
                 onClick={(event) => close(index, event)}
-                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-r-lg hover:text-foreground"
+                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-tr-lg opacity-80 hover:opacity-100 focus-visible:-outline-offset-2"
               >
                 <X aria-hidden="true" className="size-4" />
               </button>

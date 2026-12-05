@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { Fraunces } from 'next/font/google'
+import { Bricolage_Grotesque, Instrument_Sans } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
 import type { ReactNode } from 'react'
 import { deploymentTag } from '@/lib/utils.ts'
@@ -11,9 +11,18 @@ import '../index.css'
 // production a tag follows, for example "Scullery [preview · a1b2c3d]" (see lib/utils.ts).
 const tag = deploymentTag()
 
-// The headings' serif. next/font downloads it at build time and serves it from this app, so a
-// visitor's browser never contacts Google. It is exposed as --font-fraunces (see index.css).
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' })
+// Headings and body text. next/font downloads them at build time and serves them from this app,
+// so a visitor's browser never contacts Google. Each is exposed as a variable (see index.css).
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  variable: '--font-bricolage',
+  display: 'swap',
+})
+const instrument = Instrument_Sans({
+  subsets: ['latin'],
+  variable: '--font-instrument',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: { default: `Scullery${tag}`, template: `%s · Scullery${tag}` },
@@ -41,7 +50,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // suppressHydrationWarning: next-themes sets the theme class on <html> before React loads
     // (so a dark page never flashes light), which React would otherwise report as a mismatch.
     // It applies to this element's attributes only.
-    <html lang="en" className={fraunces.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${bricolage.variable} ${instrument.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         {/* attribute="class": "dark" or "light" on <html>. Until a person chooses, the device
             setting decides; the choice is kept in localStorage. */}

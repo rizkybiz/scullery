@@ -97,7 +97,12 @@ export function SueButton({ placement }: { placement: 'header' | 'tabbar' }) {
     )
   }
   return (
-    <Button {...shared} variant="outline" size="sm" className="hidden md:inline-flex">
+    <Button
+      {...shared}
+      variant="ghost"
+      size="sm"
+      className="hidden rounded-full border border-header-foreground/60 hover:bg-header-tab hover:text-header-foreground md:inline-flex dark:hover:bg-header-tab"
+    >
       <ChefHat aria-hidden="true" />
       Sue
     </Button>
