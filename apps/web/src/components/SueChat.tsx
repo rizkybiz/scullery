@@ -1,26 +1,42 @@
 'use client'
 
 import { useEveAgent } from 'eve/react'
+import { ArrowUp } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import SueBubble from '@/components/SueBubble.tsx'
+import SueTyping from '@/components/SueTyping.tsx'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useSueOpensRecipes } from '@/lib/useSueOpensRecipes.ts'
 
-// The conversation with Sue (the agent in agent/). A bare spike version: text, one line per
-// tool call and any error. The browser calls /eve/v1/... on this site, so the session cookie
-// goes along. Closing the pane starts a new conversation.
+// The conversation with Sue (the agent in agent/). It reads like texting: only what each side
+// said. Tool calls and error details stay out of sight; Agent Runs on Vercel has them. The
+// browser calls /eve/v1/... on this site, so the session cookie goes along. Closing the pane
+// starts a new conversation.
 export default function SueChat() {
   const agent = useEveAgent()
   useSueOpensRecipes(agent.messages)
   // A failure sets `error` but leaves the status as it was.
   const busy = agent.status !== 'idle' && !agent.error
-  // eve completes a turn without complaint when the model returns nothing, so say so here.
+
+  // Where Sue's reply stands: the last thing in it that was either words or a tool call.
   const last = agent.messages.at(-1)
-  const lastPart = last?.parts.findLast((part) => part.type === 'text' || part.type === 'tool')
-  const unanswered =
-    !busy &&
-    !agent.error &&
-    last?.role === 'assistant' &&
-    !(lastPart?.type === 'text' && lastPart.text.trim())
+  const reply = last?.role === 'assistant' ? last : undefined
+  const lastPart = reply?.parts.findLast((part) => part.type === 'text' || part.type === 'tool')
+  const endsInWords = lastPart?.type === 'text' && lastPart.text.trim() !== ''
+  const typing = busy && !endsInWords
+  // eve completes a turn without complaint when the model returns nothing, so say so here.
+  const unanswered = !busy && !agent.error && reply !== undefined && !endsInWords
+
+  useEffect(() => {
+    if (agent.error) console.error('Sue could not reply', agent.error)
+  }, [agent.error])
+
+  // As in any messaging app, the newest message stays in view.
+  const log = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    log.current?.scrollTo({ top: log.current.scrollHeight })
+  }, [agent.messages, agent.error, busy])
 
   function send(form: HTMLFormElement) {
     const message = String(new FormData(form).get('message') ?? '').trim()
@@ -32,45 +48,31 @@ export default function SueChat() {
 
   return (
     <>
-      <div aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm">
-        {agent.messages.length === 0 && (
-          <p className="text-muted-foreground">Ask about your saved recipes.</p>
+      <div ref={log} role="log" className="flex-1 space-y-2 overflow-y-auto px-4 py-3 text-sm">
+        <SueBubble from="sue">Hi, I&apos;m Sue. What are we cooking?</SueBubble>
+        {agent.messages.flatMap((message) =>
+          message.parts.map((part, index) =>
+            part.type === 'text' && part.text.trim() ? (
+              <SueBubble
+                key={`${message.id}-${index}`}
+                from={message.role === 'user' ? 'you' : 'sue'}
+              >
+                {part.text.trim()}
+              </SueBubble>
+            ) : null,
+          ),
         )}
-        {agent.messages.map((message) => (
-          <div
-            key={message.id}
-            className={message.role === 'user' ? 'ml-8 rounded-lg bg-secondary px-3 py-2' : 'mr-4'}
-          >
-            {message.parts.map((part, index) => {
-              if (part.type === 'text') {
-                return (
-                  <p key={index} className="break-words whitespace-pre-wrap">
-                    {part.text}
-                  </p>
-                )
-              }
-              if (part.type === 'tool') {
-                return (
-                  <p key={part.callId} className="text-xs text-muted-foreground">
-                    {part.label}: {part.state}
-                  </p>
-                )
-              }
-              return null
-            })}
-          </div>
-        ))}
-        {busy && <p className="text-muted-foreground">Sue is working…</p>}
+        {typing && <SueTyping />}
         {unanswered && (
-          <p className="text-muted-foreground">Sue finished without answering. Try asking again.</p>
+          <SueBubble from="sue">Sorry, I lost my train of thought. Say again?</SueBubble>
         )}
         {agent.error && (
-          <div role="alert" className="space-y-2">
-            <p className="text-destructive">{agent.error.message}</p>
+          <>
+            <SueBubble from="sue">Sorry, something went wrong on my end.</SueBubble>
             <Button type="button" variant="outline" size="sm" onClick={() => agent.newSession()}>
               Start over
             </Button>
-          </div>
+          </>
         )}
       </div>
       <form
@@ -80,8 +82,17 @@ export default function SueChat() {
           send(event.currentTarget)
         }}
       >
-        <Input name="message" aria-label="Message to Sue" autoComplete="off" />
-        <Button type="submit">Send</Button>
+        <Input
+          name="message"
+          aria-label="Message to Sue"
+          placeholder="Message Sue"
+          autoComplete="off"
+          enterKeyHint="send"
+          className="rounded-full px-4"
+        />
+        <Button type="submit" size="icon" aria-label="Send" className="shrink-0 rounded-full">
+          <ArrowUp aria-hidden="true" />
+        </Button>
       </form>
     </>
   )
