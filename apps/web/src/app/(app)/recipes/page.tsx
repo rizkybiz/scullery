@@ -254,7 +254,7 @@ function RecipeRow({ recipe }: { recipe: RecipeSummary }) {
             <Star
               role="img"
               aria-label="Favorite"
-              className="mt-1 size-4 shrink-0 fill-primary text-primary"
+              className="mt-1 size-4 shrink-0 fill-tomato text-tomato"
             />
           )}
         </span>
