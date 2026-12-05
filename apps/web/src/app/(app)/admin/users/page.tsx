@@ -1,25 +1,27 @@
 import { Suspense } from 'react'
-import AllowUserForm from '@/components/AllowUserForm.tsx'
+import AddUserForm from '@/components/AddUserForm.tsx'
 import RevokeButton from '@/components/RevokeButton.tsx'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
+import UserRoleForm from '@/components/UserRoleForm.tsx'
 import { listAllowedUsers, type AllowedUser } from '@/lib/api/allowedUsers.ts'
 import { requireAdmin } from '@/lib/auth/dal.ts'
+import { ROLE_LABELS } from '@/lib/auth/roles.ts'
 
-// The admin's access page: who may sign in with Google. The heading is static; the rest
-// depends on who is asking, so it streams in behind <Suspense>.
-export default function AccessPage() {
+// The admin's Users page: who may sign in with Google, and what each may do. The heading is
+// static; the rest depends on who is asking, so it streams in behind <Suspense>.
+export default function UsersPage() {
   return (
     <>
       <div className="mb-6 space-y-1">
-        <h1>Access</h1>
+        <h1>Users</h1>
         <p className="text-sm text-muted-foreground">
-          Who may sign in with Google. Revoking stops new sign-ins; someone already signed in stays
-          in for up to eight hours.
+          Who may sign in with Google, and what they may do. A change or a revoke applies to saving
+          right away; what someone sees catches up when they next sign in, within eight hours.
         </p>
       </div>
       <Suspense fallback={<p>Loading…</p>}>
-        <AccessList />
+        <UserList />
       </Suspense>
     </>
   )
@@ -34,24 +36,28 @@ async function readUsers(): Promise<AllowedUser[] | null> {
   }
 }
 
-async function AccessList() {
-  await requireAdmin() // before any data, and outside any try/catch
+async function UserList() {
+  const session = await requireAdmin() // before any data, and outside any try/catch
   const users = await readUsers()
 
   return (
     <div className="space-y-6">
-      <AllowUserForm />
+      <AddUserForm />
       {users === null ? (
         <p role="alert" className="text-destructive">
           Could not load the list.
         </p>
       ) : users.length === 0 ? (
-        <p className="text-muted-foreground">Nobody yet. Add an email above.</p>
+        <p className="text-muted-foreground">Nobody yet. Add a user above.</p>
       ) : (
         <Card className="gap-0 overflow-hidden py-0">
-          <ul aria-label="Allowed accounts" className="divide-y">
+          <ul aria-label="Users" className="divide-y">
             {users.map((user) => (
-              <AccessRow key={user.id} user={user} />
+              <UserRow
+                key={`${user.id}:${user.role}`}
+                user={user}
+                isYou={session.provider === 'google' && user.email === session.name}
+              />
             ))}
           </ul>
         </Card>
@@ -63,12 +69,13 @@ async function AccessList() {
 const DATE = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
 const day = (iso: string) => DATE.format(new Date(iso))
 
-function AccessRow({ user }: { user: AllowedUser }) {
+function UserRow({ user, isYou }: { user: AllowedUser; isYou: boolean }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+    <li className="space-y-1 px-4 py-3">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 font-medium break-all">
           {user.email}
+          {isYou && <Badge variant="secondary">You · {ROLE_LABELS[user.role]}</Badge>}
           {user.revoked_at && <Badge variant="secondary">Revoked</Badge>}
         </p>
         <p className="text-sm text-muted-foreground">
@@ -79,7 +86,14 @@ function AccessRow({ user }: { user: AllowedUser }) {
               }`}
         </p>
       </div>
-      {!user.revoked_at && <RevokeButton id={user.id} email={user.email} />}
+      {!user.revoked_at && !isYou && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <UserRoleForm id={user.id} email={user.email} role={user.role} />
+          <div className="ml-auto">
+            <RevokeButton id={user.id} email={user.email} />
+          </div>
+        </div>
+      )}
     </li>
   )
 }

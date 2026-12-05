@@ -1,10 +1,10 @@
 'use client'
 
 import { useActionState } from 'react'
-import { revokeUserAction } from '@/app/(app)/admin/access/actions.ts'
+import { revokeUserAction } from '@/app/(app)/admin/users/actions.ts'
 import { Button } from '@/components/ui/button'
 
-// Takes one person's Google sign-in away. No confirm step: adding the email again undoes it.
+// Takes one person's Google sign-in away. No confirm step: adding the user again undoes it.
 export default function RevokeButton({ id, email }: { id: string; email: string }) {
   const [state, formAction, isPending] = useActionState(revokeUserAction.bind(null, id), null)
   return (

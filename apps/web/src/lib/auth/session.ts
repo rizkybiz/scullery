@@ -3,6 +3,7 @@
 // "revoke everyone" means changing AUTH_SECRET. Plain logic with no Next.js imports, so the
 // same functions serve the proxy, the data access layer and the login action.
 import { jwtVerify, SignJWT } from 'jose'
+import { isRole, localRole, type Role } from './roles.ts'
 
 export const SESSION_SECONDS = 8 * 60 * 60 // eight hours
 
@@ -17,17 +18,17 @@ export function keyFrom(secret: string): Uint8Array {
 }
 
 // `provider` is how they signed in: 'password' (the admin and reviewer) or 'google' (someone
-// on the allowed list, whose `name` is their email). Cookies signed before this claim existed
-// were all password sign-ins, so a missing claim reads as 'password'.
-export type Session = { name: string; provider: 'password' | 'google' }
+// on the allowed list, whose `name` is their email). `role` is what they could do at sign-in;
+// anything that changes data checks again (dal.ts). Cookies signed before these claims existed
+// still verify: no provider reads as 'password', and a Google cookie with no role as 'read'.
+export type Session = { name: string; provider: 'password' | 'google'; role: Role }
 
 export async function signSession(
-  name: string,
+  { name, provider, role }: Session,
   secret: string,
-  provider: Session['provider'] = 'password',
   nowSeconds = Math.floor(Date.now() / 1000),
 ): Promise<string> {
-  return new SignJWT({ provider })
+  return new SignJWT({ provider, role })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(name)
     .setIssuedAt(nowSeconds)
@@ -49,7 +50,14 @@ export async function verifySession(
       currentDate: now,
     })
     if (typeof payload.sub !== 'string' || payload.sub === '') return null
-    return { name: payload.sub, provider: payload.provider === 'google' ? 'google' : 'password' }
+    if (payload.provider !== 'google') {
+      return { name: payload.sub, provider: 'password', role: localRole(payload.sub) }
+    }
+    return {
+      name: payload.sub,
+      provider: 'google',
+      role: isRole(payload.role) ? payload.role : 'read',
+    }
   } catch {
     return null
   }

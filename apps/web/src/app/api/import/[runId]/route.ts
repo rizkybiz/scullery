@@ -1,8 +1,8 @@
 // How an import is going: GET /api/import/<runId>, polled by the import panel.
 //
 // Signed-in only, checked here (the proxy is a first gate, not the boundary). Any signed-in
-// user can read any run: there are two users with the same permissions, run ids are random and
-// never listed, and a run holds only a draft built from what that person pasted.
+// user can read any run (starting one needs write): run ids are random and never listed, and a
+// run holds only a draft built from what that person pasted.
 import { getRun } from 'workflow/api'
 import { audit } from '@/lib/audit.ts'
 import { getSession } from '@/lib/auth/dal.ts'

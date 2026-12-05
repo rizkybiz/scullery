@@ -3,7 +3,8 @@
 import { updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { audit } from '@/lib/audit.ts'
-import { requireSession } from '@/lib/auth/dal.ts'
+import { mayNow, requireSession } from '@/lib/auth/dal.ts'
+import { NOT_ALLOWED_MESSAGE } from '@/lib/auth/roles.ts'
 import { isReadOnly, READ_ONLY_MESSAGE } from '@/lib/utils.ts'
 import {
   buildRecipe,
@@ -32,7 +33,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 //
 // A Server Action is a public HTTP endpoint: anyone can POST to it directly, so it
 // cannot rely on the page that shows the button, or on the proxy. It checks the session
-// itself, FIRST, and then its own input (README, decision D2).
+// itself, FIRST, then that they may write, and then its own input (README, decision D2).
 //
 // `id` is bound by the form (deleteRecipeAction.bind(null, id)); `_previous` is the
 // state useActionState passes in, which this action does not need.
@@ -41,6 +42,7 @@ export async function deleteRecipeAction(id: string, _previous: DeleteState): Pr
   // The kill switch: when on, nothing is changed. Signed in first, so a signed-out visitor
   // learns nothing about the switch.
   if (isReadOnly()) return { error: READ_ONLY_MESSAGE }
+  if (!(await mayNow(session, 'write'))) return { error: NOT_ALLOWED_MESSAGE }
 
   if (!UUID.test(id)) {
     return { error: 'That is not a valid recipe.' }
@@ -82,6 +84,7 @@ export type SaveState = FormErrors | null
 export async function createRecipeAction(_previous: SaveState, input: unknown): Promise<SaveState> {
   const session = await requireSession()
   if (isReadOnly()) return { message: READ_ONLY_MESSAGE }
+  if (!(await mayNow(session, 'write'))) return { message: NOT_ALLOWED_MESSAGE }
 
   if (!isRecipeFormInput(input)) {
     return { message: 'That form could not be read. Reload the page and try again.' }
@@ -126,6 +129,7 @@ export async function updateRecipeAction(
 ): Promise<SaveState> {
   const session = await requireSession()
   if (isReadOnly()) return { message: READ_ONLY_MESSAGE }
+  if (!(await mayNow(session, 'write'))) return { message: NOT_ALLOWED_MESSAGE }
 
   if (!UUID.test(id)) return { message: 'That is not a valid recipe.' }
   if (!isRecipeFormInput(input)) {

@@ -4,9 +4,9 @@
 //   admin     AUTH_USER_ADMIN_HASH
 //   reviewer  AUTH_USER_REVIEWER_HASH   (unset it to revoke the reviewer)
 //
-// Each value is a password hash from hashPassword, never a password. Both users have the
-// same permissions; having two is for revoking one without the other and for knowing who
-// did what. Plain logic: nothing here knows about Next.js.
+// Each value is a password hash from hashPassword, never a password. What each may do is in
+// roles.ts; having two is also for revoking one without the other and for knowing who did
+// what. Plain logic: nothing here knows about Next.js.
 import { verifyAgainstDummy, verifyPassword } from './password.ts'
 
 const USER_VARIABLES = {

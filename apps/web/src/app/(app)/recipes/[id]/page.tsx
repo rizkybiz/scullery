@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Fragment, Suspense } from 'react'
 import BackLink from '@/components/BackLink.tsx'
 import RecipeActions from '@/components/RecipeActions.tsx'
+import WritersOnly from '@/components/WritersOnly.tsx'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
@@ -89,7 +90,9 @@ async function RecipeView({ params }: { params: PageProps<'/recipes/[id]'>['para
               />
             )}
           </h1>
-          <RecipeActions id={recipe.id} />
+          <WritersOnly>
+            <RecipeActions id={recipe.id} />
+          </WritersOnly>
         </div>
         {recipe.description && (
           <p className="text-lg text-muted-foreground">{recipe.description}</p>

@@ -3,7 +3,9 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { cache } from 'react'
+import { currentUser } from '@/lib/api/allowedUsers.ts'
 import { authSecret, sessionCookie } from './cookie.ts'
+import { allows, type Role } from './roles.ts'
 import { verifySession, type Session } from './session.ts'
 
 // The data access layer for sign-in: the one place server code asks "who is this?".
@@ -35,16 +37,33 @@ export async function requireSession(): Promise<Session> {
   return session
 }
 
-// The admin is the password sign-in named "admin", and nobody else: not the reviewer, and
-// not a Google sign-in, whatever its email.
-export function isAdmin(session: Session): boolean {
-  return session.provider === 'password' && session.name === 'admin'
+// requireWriter is for pages that exist only to change something (new, edit). Like other page
+// views it goes by the role in the cookie; the actions behind them check again.
+export async function requireWriter(): Promise<Session> {
+  const session = await requireSession()
+  if (!allows(session.role, 'write')) redirect('/recipes')
+  return session
 }
 
-// requireAdmin is requireSession for the access list. Someone signed in without the right
-// is sent to their recipes; like requireSession, it must not be inside a try/catch.
+// mayNow asks whether someone may do something as things stand, for anything that changes data
+// or manages users: a revoke or a demotion then applies at once, not when the cookie expires.
+// A Google sign-in is looked up on the API's list; the password accounts have fixed roles. If
+// the list cannot be read, the answer is no.
+export async function mayNow(session: Session, needed: Role): Promise<boolean> {
+  if (session.provider === 'password') return allows(session.role, needed)
+  try {
+    const user = await currentUser(session.name)
+    return user !== null && allows(user.role, needed)
+  } catch (error) {
+    console.error('Could not check access', error)
+    return false
+  }
+}
+
+// requireAdmin is requireSession for managing users. Someone signed in without the right is
+// sent to their recipes; like requireSession, it must not be inside a try/catch.
 export async function requireAdmin(): Promise<Session> {
   const session = await requireSession()
-  if (!isAdmin(session)) redirect('/recipes')
+  if (!(await mayNow(session, 'admin'))) redirect('/recipes')
   return session
 }

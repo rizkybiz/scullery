@@ -45,7 +45,11 @@ export async function GET(request: NextRequest) {
   }
 
   const session = sessionCookie()
-  store.set(session.name, await signSession(allowed.email, authSecret(), 'google'), session.options)
+  const token = await signSession(
+    { name: allowed.email, provider: 'google', role: allowed.role },
+    authSecret(),
+  )
+  store.set(session.name, token, session.options)
   audit('login.succeeded', { provider: 'google', user: allowed.email })
   return NextResponse.redirect(new URL(safeNext(identity.next), origin))
 }

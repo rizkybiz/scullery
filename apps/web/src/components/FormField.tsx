@@ -22,7 +22,7 @@ type FormFieldProps = {
 
 // One labelled field: a label above an input (or a textarea), and the field's error below it,
 // linked by aria-describedby so a screen reader reads it with the field. Used by the recipe
-// form (controlled) and the sign-in and access forms (uncontrolled).
+// form (controlled) and the sign-in and add-user forms (uncontrolled).
 export default function FormField({
   label,
   value,

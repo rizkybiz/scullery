@@ -7,7 +7,7 @@ import RecipeForm from '@/components/RecipeForm.tsx'
 import { fromRecipe } from '@/lib/forms/fromRecipe.ts'
 import { readRecipe, type Recipe } from '@/lib/api/recipes.ts'
 import { listUnits, type Unit } from '@/lib/api/units.ts'
-import { requireSession } from '@/lib/auth/dal.ts'
+import { requireWriter } from '@/lib/auth/dal.ts'
 import { updateRecipeAction } from '@/app/(app)/recipes/actions.ts'
 
 // The edit page: the recipe form, filled in with the saved recipe. Same shape as the other
@@ -46,7 +46,7 @@ async function load(id: string): Promise<Loaded> {
 async function EditRecipe({ params }: { params: PageProps<'/recipes/[id]/edit'>['params'] }) {
   // connection(): request-time work (the form's row keys are random ids made here).
   await connection()
-  await requireSession() // before any data: the proxy is a first gate, not the boundary
+  await requireWriter() // before any data: the proxy is a first gate, not the boundary
   const { id } = await params
 
   const [result, units] = await Promise.all([load(id), readUnits()])

@@ -13,6 +13,7 @@ import {
   type RecipeList,
   type RecipeSummary,
 } from '@/lib/api/recipes.ts'
+import WritersOnly from '@/components/WritersOnly.tsx'
 import { requireSession } from '@/lib/auth/dal.ts'
 
 const PAGE_SIZE = 20
@@ -61,15 +62,19 @@ export default function RecipesPage(props: PageProps<'/recipes'>) {
     <>
       <div className="mb-6 flex items-center justify-between gap-4">
         <h1>Recipes</h1>
-        <Button asChild>
-          <Link
-            href="/recipes/new"
-            className="text-primary-foreground no-underline hover:no-underline"
-          >
-            <Plus aria-hidden="true" />
-            New recipe
-          </Link>
-        </Button>
+        <Suspense fallback={null}>
+          <WritersOnly>
+            <Button asChild>
+              <Link
+                href="/recipes/new"
+                className="text-primary-foreground no-underline hover:no-underline"
+              >
+                <Plus aria-hidden="true" />
+                New recipe
+              </Link>
+            </Button>
+          </WritersOnly>
+        </Suspense>
       </div>
       <Suspense fallback={<p>Loading…</p>}>
         <RecipeListSection searchParams={props.searchParams} />
@@ -155,8 +160,10 @@ function Results({ result, view }: { result: RecipesResult; view: View }) {
           </p>
         ) : (
           <p>
-            No recipes yet. <Link href="/recipes/new">Add the first one</Link>, typed in or imported
-            from a link.
+            No recipes yet.{' '}
+            <WritersOnly>
+              <Link href="/recipes/new">Add the first one</Link>, typed in or imported from a link.
+            </WritersOnly>
           </p>
         )}
       </Notice>
