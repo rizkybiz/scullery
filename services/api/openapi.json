@@ -5,8 +5,8 @@
         "additionalProperties": false,
         "properties": {
           "added_by": {
-            "description": "Who is adding it: the signed-in admin's name, kept for the record.",
-            "maxLength": 100,
+            "description": "Who is adding it: the signed-in admin's name or email, kept for the record.",
+            "maxLength": 254,
             "minLength": 1,
             "type": "string"
           },
@@ -14,6 +14,15 @@
             "description": "The Google account to let in. Stored lowercase.",
             "format": "email",
             "maxLength": 254,
+            "type": "string"
+          },
+          "role": {
+            "description": "What they may do. Left out, it is write.",
+            "enum": [
+              "read",
+              "write",
+              "admin"
+            ],
             "type": "string"
           }
         },
@@ -64,6 +73,15 @@
               "string",
               "null"
             ]
+          },
+          "role": {
+            "description": "What the person may do. The roles stack: write includes read, admin includes write.",
+            "enum": [
+              "read",
+              "write",
+              "admin"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -72,7 +90,23 @@
           "google_sub",
           "added_by",
           "added_at",
-          "revoked_at"
+          "revoked_at",
+          "role"
+        ],
+        "type": "object"
+      },
+      "CurrentUserInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "description": "The signed-in person's email.",
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
         ],
         "type": "object"
       },
@@ -689,6 +723,24 @@
         ],
         "type": "object"
       },
+      "SetRoleInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "description": "What they may do from now on.",
+            "enum": [
+              "read",
+              "write",
+              "admin"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "type": "object"
+      },
       "Step": {
         "additionalProperties": false,
         "properties": {
@@ -874,7 +926,7 @@
         ]
       },
       "post": {
-        "description": "Adds the email, or lets back in one that was revoked (keeping its pinned Google id). Adding someone already allowed changes nothing.",
+        "description": "Adds the email, or lets back in one that was revoked (keeping its pinned Google id), with the role given. Adding someone already allowed changes nothing, their role included.",
         "operationId": "allow-user",
         "requestBody": {
           "content": {
@@ -909,6 +961,68 @@
           }
         },
         "summary": "Let an email sign in with Google",
+        "tags": [
+          "allowed-users"
+        ]
+      }
+    },
+    "/allowed-users/current": {
+      "post": {
+        "description": "Called by the web app before it changes anything for a Google sign-in, so that a revoke or a role change applies at once. 403 means they have no access.",
+        "operationId": "get-current-user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CurrentUserInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowedUser"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Look up someone's access as it is now",
         "tags": [
           "allowed-users"
         ]
@@ -1029,6 +1143,79 @@
           }
         },
         "summary": "Take away someone's Google sign-in",
+        "tags": [
+          "allowed-users"
+        ]
+      },
+      "patch": {
+        "description": "Only for someone who has access; a revoked entry is let back in by adding it again.",
+        "operationId": "set-user-role",
+        "parameters": [
+          {
+            "description": "The entry to change, as listed.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "The entry to change, as listed.",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRoleInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowedUser"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Change what someone may do",
         "tags": [
           "allowed-users"
         ]

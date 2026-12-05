@@ -19,9 +19,29 @@ export interface paths {
         put?: never;
         /**
          * Let an email sign in with Google
-         * @description Adds the email, or lets back in one that was revoked (keeping its pinned Google id). Adding someone already allowed changes nothing.
+         * @description Adds the email, or lets back in one that was revoked (keeping its pinned Google id), with the role given. Adding someone already allowed changes nothing, their role included.
          */
         post: operations["allow-user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/allowed-users/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look up someone's access as it is now
+         * @description Called by the web app before it changes anything for a Google sign-in, so that a revoke or a role change applies at once. 403 means they have no access.
+         */
+        post: operations["get-current-user"];
         delete?: never;
         options?: never;
         head?: never;
@@ -65,7 +85,11 @@ export interface paths {
         delete: operations["revoke-user"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Change what someone may do
+         * @description Only for someone who has access; a revoked entry is let back in by adding it again.
+         */
+        patch: operations["set-user-role"];
         trace?: never;
     };
     "/health": {
@@ -162,13 +186,18 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         AllowUserInputBody: {
-            /** @description Who is adding it: the signed-in admin's name, kept for the record. */
+            /** @description Who is adding it: the signed-in admin's name or email, kept for the record. */
             added_by: string;
             /**
              * Format: email
              * @description The Google account to let in. Stored lowercase.
              */
             email: string;
+            /**
+             * @description What they may do. Left out, it is write.
+             * @enum {string}
+             */
+            role?: "read" | "write" | "admin";
         };
         AllowedUser: {
             /**
@@ -198,6 +227,18 @@ export interface components {
              * @description When access was taken away. Null while the person is allowed.
              */
             revoked_at: string | null;
+            /**
+             * @description What the person may do. The roles stack: write includes read, admin includes write.
+             * @enum {string}
+             */
+            role: "read" | "write" | "admin";
+        };
+        CurrentUserInputBody: {
+            /**
+             * Format: email
+             * @description The signed-in person's email.
+             */
+            email: string;
         };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
@@ -428,6 +469,13 @@ export interface components {
             /** @description Google's id for the person (the ID token's sub claim). */
             google_sub: string;
         };
+        SetRoleInputBody: {
+            /**
+             * @description What they may do from now on.
+             * @enum {string}
+             */
+            role: "read" | "write" | "admin";
+        };
         Step: {
             /** Format: uuid */
             id: string;
@@ -551,6 +599,57 @@ export interface operations {
             };
         };
     };
+    "get-current-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurrentUserInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllowedUser"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "record-sign-in": {
         parameters: {
             query?: never;
@@ -620,6 +719,60 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "set-user-role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The entry to change, as listed. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRoleInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllowedUser"];
+                };
             };
             /** @description Not Found */
             404: {

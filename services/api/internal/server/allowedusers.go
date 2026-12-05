@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"net/http"
@@ -23,6 +24,7 @@ type allowedUser struct {
 	AddedBy   string     `json:"added_by" example:"admin" doc:"Who added the email."`
 	AddedAt   time.Time  `json:"added_at" doc:"When the email was added, or last let back in after a revoke."`
 	RevokedAt *time.Time `json:"revoked_at" nullable:"true" doc:"When access was taken away. Null while the person is allowed."`
+	Role      string     `json:"role" enum:"read,write,admin" doc:"What the person may do. The roles stack: write includes read, admin includes write."`
 }
 
 type listAllowedUsersOutput struct {
@@ -34,7 +36,8 @@ type listAllowedUsersOutput struct {
 type allowUserInput struct {
 	Body struct {
 		Email   string `json:"email" format:"email" maxLength:"254" doc:"The Google account to let in. Stored lowercase."`
-		AddedBy string `json:"added_by" minLength:"1" maxLength:"100" doc:"Who is adding it: the signed-in admin's name, kept for the record."`
+		AddedBy string `json:"added_by" minLength:"1" maxLength:"254" doc:"Who is adding it: the signed-in admin's name or email, kept for the record."`
+		Role    string `json:"role,omitempty" enum:"read,write,admin" doc:"What they may do. Left out, it is write."`
 	}
 }
 
@@ -44,6 +47,19 @@ type allowedUserOutput struct {
 
 type revokeUserInput struct {
 	ID uuid.UUID `path:"id" format:"uuid" doc:"The entry to revoke, as listed."`
+}
+
+type setRoleInput struct {
+	ID   uuid.UUID `path:"id" format:"uuid" doc:"The entry to change, as listed."`
+	Body struct {
+		Role string `json:"role" enum:"read,write,admin" doc:"What they may do from now on."`
+	}
+}
+
+type currentUserInput struct {
+	Body struct {
+		Email string `json:"email" format:"email" maxLength:"254" doc:"The signed-in person's email."`
+	}
 }
 
 type recordSignInInput struct {
@@ -82,8 +98,8 @@ func registerAllowedUsers(api huma.API, deps Deps) {
 		Method:      http.MethodPost,
 		Path:        "/allowed-users",
 		Summary:     "Let an email sign in with Google",
-		Description: "Adds the email, or lets back in one that was revoked (keeping its pinned Google id). " +
-			"Adding someone already allowed changes nothing.",
+		Description: "Adds the email, or lets back in one that was revoked (keeping its pinned Google id), " +
+			"with the role given. Adding someone already allowed changes nothing, their role included.",
 		Tags:          []string{"allowed-users"},
 		DefaultStatus: http.StatusCreated,
 	}, func(ctx context.Context, in *allowUserInput) (*allowedUserOutput, error) {
@@ -91,14 +107,59 @@ func registerAllowedUsers(api huma.API, deps Deps) {
 		if err != nil {
 			return nil, huma.Error500InternalServerError("could not allow the user")
 		}
+		// Not a `default` tag: that would make the field required in the web app's generated types.
+		role := cmp.Or(in.Body.Role, "write")
 		row, err := q().AllowUser(ctx, dbgen.AllowUserParams{
 			ID:      id,
 			Email:   strings.ToLower(strings.TrimSpace(in.Body.Email)),
 			AddedBy: in.Body.AddedBy,
+			Role:    role,
 		})
 		if err != nil {
 			deps.Logger.ErrorContext(ctx, "allow user", "error", err)
 			return nil, huma.Error500InternalServerError("could not allow the user")
+		}
+		return &allowedUserOutput{Body: allowedUser(row)}, nil
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "set-user-role",
+		Method:      http.MethodPatch,
+		Path:        "/allowed-users/{id}",
+		Summary:     "Change what someone may do",
+		Description: "Only for someone who has access; a revoked entry is let back in by adding it again.",
+		Tags:        []string{"allowed-users"},
+		Errors:      []int{http.StatusNotFound},
+	}, func(ctx context.Context, in *setRoleInput) (*allowedUserOutput, error) {
+		row, err := q().SetRole(ctx, dbgen.SetRoleParams{ID: in.ID, Role: in.Body.Role})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, huma.Error404NotFound("no one with access has that id")
+		}
+		if err != nil {
+			deps.Logger.ErrorContext(ctx, "set user role", "id", in.ID, "error", err)
+			return nil, huma.Error500InternalServerError("could not change the role")
+		}
+		return &allowedUserOutput{Body: allowedUser(row)}, nil
+	})
+
+	// A POST so that the email travels in the body, not in a URL that ends up in logs.
+	huma.Register(api, huma.Operation{
+		OperationID: "get-current-user",
+		Method:      http.MethodPost,
+		Path:        "/allowed-users/current",
+		Summary:     "Look up someone's access as it is now",
+		Description: "Called by the web app before it changes anything for a Google sign-in, so that a revoke or " +
+			"a role change applies at once. 403 means they have no access.",
+		Tags:   []string{"allowed-users"},
+		Errors: []int{http.StatusForbidden},
+	}, func(ctx context.Context, in *currentUserInput) (*allowedUserOutput, error) {
+		row, err := q().GetCurrentUser(ctx, strings.ToLower(strings.TrimSpace(in.Body.Email)))
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, huma.Error403Forbidden("this Google account is not on the list")
+		}
+		if err != nil {
+			deps.Logger.ErrorContext(ctx, "get current user", "error", err)
+			return nil, huma.Error500InternalServerError("could not look up the user")
 		}
 		return &allowedUserOutput{Body: allowedUser(row)}, nil
 	})
