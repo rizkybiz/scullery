@@ -11,6 +11,14 @@ export default function SueChat() {
   const agent = useEveAgent()
   // A failure sets `error` but leaves the status as it was.
   const busy = agent.status !== 'idle' && !agent.error
+  // eve completes a turn without complaint when the model returns nothing, so say so here.
+  const last = agent.messages.at(-1)
+  const lastPart = last?.parts.findLast((part) => part.type === 'text' || part.type === 'tool')
+  const unanswered =
+    !busy &&
+    !agent.error &&
+    last?.role === 'assistant' &&
+    !(lastPart?.type === 'text' && lastPart.text.trim())
 
   function send(form: HTMLFormElement) {
     const message = String(new FormData(form).get('message') ?? '').trim()
@@ -51,6 +59,9 @@ export default function SueChat() {
           </div>
         ))}
         {busy && <p className="text-muted-foreground">Sue is working…</p>}
+        {unanswered && (
+          <p className="text-muted-foreground">Sue finished without answering. Try asking again.</p>
+        )}
         {agent.error && (
           <div role="alert" className="space-y-2">
             <p className="text-destructive">{agent.error.message}</p>
