@@ -154,9 +154,9 @@ export default function RecipeForm({
       )}
 
       {/* The form is long, so Save stays in reach: this bar sticks to the bottom of the screen,
-          just above the tab bar (same --tabbar-height and safe area), and settles into place at
-          the end of the form. The negative margins reach the page gutters. */}
-      <div className="sticky bottom-[calc(var(--tabbar-height)+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur">
+          clear of the iPad's home indicator, and settles into place at the end of the form. The
+          negative margins reach the page gutters. */}
+      <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-2 border-t bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
         <Button type="submit" disabled={isPending}>
           {isPending ? 'Saving…' : submitLabel}
         </Button>

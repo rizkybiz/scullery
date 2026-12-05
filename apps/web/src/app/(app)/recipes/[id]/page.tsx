@@ -88,7 +88,7 @@ async function RecipeView({ params }: { params: PageProps<'/recipes/[id]'>['para
               <Star
                 role="img"
                 aria-label="Favorite"
-                className="ml-2 inline size-6 fill-primary align-[-0.1em] text-primary"
+                className="ml-2 inline size-6 fill-tomato align-[-0.1em] text-tomato"
               />
             )}
           </h1>

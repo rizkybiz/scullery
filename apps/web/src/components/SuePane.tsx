@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 // On a wide screen it sits beside the page, which gets narrower, and its left edge can be
 // dragged (or moved with the arrow keys) to resize it. On a narrow screen it covers the page.
 // It is written by hand, without a panel library, so that the page keeps scrolling normally and
-// the sticky tab bar and Save bar keep working.
+// the sticky strip and Save bar keep working.
 
 const MIN_WIDTH = 280
 const KEY_STEP = 24
@@ -63,42 +63,24 @@ const setWidth = (width: number) =>
 
 function setOpen(open: boolean) {
   write({ open })
-  // Focus follows: into the pane when it opens, back to its button when it closes. There are
-  // two buttons and the screen's width shows one; offsetParent is null for the hidden one.
-  requestAnimationFrame(() => {
-    const target = open
-      ? document.getElementById('sue-close')
-      : [...document.querySelectorAll<HTMLElement>('[data-sue-button]')].find(
-          (button) => button.offsetParent,
-        )
-    target?.focus()
-  })
+  // Focus follows: into the pane when it opens, back to its button when it closes.
+  requestAnimationFrame(() => document.getElementById(open ? 'sue-close' : 'sue-button')?.focus())
 }
 
-// Opens and closes the pane. It sits in the header on a wide screen, and in the bottom tab bar
-// on a narrow one, where the header has no room and a thumb can reach it.
-export function SueButton({ placement }: { placement: 'header' | 'tabbar' }) {
+// Opens and closes the pane, from the header.
+export function SueButton() {
   const { open } = useSue()
-  const shared = {
-    type: 'button' as const,
-    'data-sue-button': true,
-    'aria-expanded': open,
-    'aria-controls': 'sue-pane',
-    onClick: () => setOpen(!open),
-  }
-  if (placement === 'tabbar') {
-    return (
-      <button
-        {...shared}
-        className="flex flex-1 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-xs font-medium text-muted-foreground hover:text-foreground md:hidden"
-      >
-        <ChefHat aria-hidden="true" className="size-5" />
-        Sue
-      </button>
-    )
-  }
   return (
-    <Button {...shared} variant="outline" size="sm" className="hidden md:inline-flex">
+    <Button
+      id="sue-button"
+      type="button"
+      variant="ghost"
+      size="sm"
+      aria-expanded={open}
+      aria-controls="sue-pane"
+      onClick={() => setOpen(!open)}
+      className="rounded-full border border-header-foreground/60 hover:bg-header-tab hover:text-header-foreground dark:hover:bg-header-tab"
+    >
       <ChefHat aria-hidden="true" />
       Sue
     </Button>

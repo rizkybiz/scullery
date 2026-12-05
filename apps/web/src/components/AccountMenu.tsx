@@ -16,8 +16,8 @@ import {
 import { logoutAction } from '@/app/login/actions.ts'
 import { closeAllRecipes } from '@/lib/openRecipes.ts'
 
-// The round initial in the header. It opens a menu: who is signed in on a dark band, then what
-// they can do (Users for an admin, the light/dark slider, Sign out) on the lighter menu below.
+// The round initial in the header. It opens a menu: who is signed in on a cobalt band, then what
+// they can do (Users for an admin, the light/dark slider, Sign out) on the plain menu below.
 //
 // A Client Component because the open menu and the theme exist only in the browser. The menu's
 // content is rendered only once opened, so reading the theme here cannot mismatch the server.
@@ -51,7 +51,7 @@ export default function AccountMenu({
         aria-label={`Account menu for ${name}`}
         className="inline-flex size-11 shrink-0 items-center justify-center rounded-full"
       >
-        <span className="flex size-8 items-center justify-center rounded-full border bg-menu-header text-sm font-semibold text-menu-header-foreground uppercase">
+        <span className="flex size-8 items-center justify-center rounded-full bg-header-foreground text-sm font-semibold text-header uppercase">
           {name.charAt(0)}
         </span>
       </DropdownMenuTrigger>
