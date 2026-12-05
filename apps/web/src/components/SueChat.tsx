@@ -3,12 +3,14 @@
 import { useEveAgent } from 'eve/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useSueOpensRecipes } from '@/lib/useSueOpensRecipes.ts'
 
 // The conversation with Sue (the agent in agent/). A bare spike version: text, one line per
 // tool call and any error. The browser calls /eve/v1/... on this site, so the session cookie
 // goes along. Closing the pane starts a new conversation.
 export default function SueChat() {
   const agent = useEveAgent()
+  useSueOpensRecipes(agent.messages)
   // A failure sets `error` but leaves the status as it was.
   const busy = agent.status !== 'idle' && !agent.error
   // eve completes a turn without complaint when the model returns nothing, so say so here.
