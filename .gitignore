@@ -16,3 +16,7 @@ crash.log
 
 # macOS Finder metadata.
 .DS_Store
+
+# eve's local build cache, logs and traces.
+.eve
+.output

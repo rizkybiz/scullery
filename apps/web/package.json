@@ -17,13 +17,14 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@ai-sdk/gateway": "4.0.137",
+    "@ai-sdk/gateway": "4.0.163",
     "@vercel/analytics": "2.0.1",
     "@vercel/oidc": "4.0.9",
     "@vercel/speed-insights": "2.1.0",
-    "ai": "7.0.164",
+    "ai": "7.1.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "eve": "1.9.0",
     "google-auth-library": "11.3.4",
     "jose": "6.2.18",
     "lucide-react": "1.70.0",
@@ -54,6 +55,9 @@
     "zod": "$zod",
     "openapi-typescript": {
       "typescript": "$typescript"
+    },
+    "eve": {
+      "undici": "8.12.4"
     }
   }
 }

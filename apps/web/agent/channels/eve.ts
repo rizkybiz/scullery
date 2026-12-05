@@ -1,0 +1,28 @@
+import { type AuthFn, ForbiddenError } from 'eve/channels/auth'
+import { eveChannel } from 'eve/channels/eve'
+import { authSecret, sessionCookie } from '../../src/lib/auth/cookie.ts'
+import { verifySession } from '../../src/lib/auth/session.ts'
+import { isSueEnabled } from '../../src/lib/utils.ts'
+
+// Who may talk to Sue: someone signed in to the app, shown by the same session cookie the
+// pages use. There is no other way in (no localDev(), no vercelOidc()), so every conversation
+// belongs to a person. The cookie is SameSite=Lax, so another site cannot post with it.
+const appSession: AuthFn<Request> = async (request) => {
+  const token = cookieValue(request.headers.get('cookie'), sessionCookie().name)
+  const session = token ? await verifySession(token, authSecret()) : null
+  if (!session) return null // nobody else to ask: eve answers 401
+  if (!isSueEnabled()) throw new ForbiddenError({ message: 'Sue is switched off.' })
+  return {
+    authenticator: 'scullery-session',
+    principalId: `${session.provider}:${session.name}`,
+    principalType: 'user',
+    attributes: { name: session.name, role: session.role },
+  }
+}
+
+function cookieValue(header: string | null, name: string): string | undefined {
+  const pair = header?.split(/;\s*/).find((part) => part.startsWith(`${name}=`))
+  return pair?.slice(name.length + 1)
+}
+
+export default eveChannel({ auth: [appSession] })
