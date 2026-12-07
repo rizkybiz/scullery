@@ -1,17 +1,18 @@
-import { Clock, ExternalLink, Flame, Package, Star, Timer, Users } from 'lucide-react'
+import { Clock, ExternalLink, Flame, Package, Star, Users } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Fragment, Suspense } from 'react'
 import BackLink from '@/components/BackLink.tsx'
 import RecipeActions from '@/components/RecipeActions.tsx'
 import RememberOpenRecipe from '@/components/RememberOpenRecipe.tsx'
+import StepTimer from '@/components/StepTimer.tsx'
 import WritersOnly from '@/components/WritersOnly.tsx'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { getRecipe, type Recipe } from '@/lib/api/recipes.ts'
 import { requireSession } from '@/lib/auth/dal.ts'
-import { formatTimer, groupBySection, ingredientLine, webAddress } from '@/lib/utils.ts'
+import { groupBySection, ingredientLine, webAddress } from '@/lib/utils.ts'
 
 type RecipeResult =
   { state: 'success'; recipe: Recipe | null } | { state: 'error'; message: string }
@@ -177,11 +178,10 @@ async function RecipeView({ params }: { params: PageProps<'/recipes/[id]'>['para
                     <div className="space-y-2 pt-1">
                       <p>{step.instruction}</p>
                       {step.timer_seconds !== null && (
-                        <Badge variant="outline" className="gap-1.5 font-normal">
-                          <Timer aria-hidden="true" className="size-3.5" />
-                          <span className="sr-only">Timer: </span>
-                          {formatTimer(step.timer_seconds)}
-                        </Badge>
+                        <StepTimer
+                          seconds={step.timer_seconds}
+                          label={`${recipe.title}, step ${group.start + index}`}
+                        />
                       )}
                     </div>
                   </li>

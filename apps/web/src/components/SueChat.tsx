@@ -8,6 +8,7 @@ import SueTyping from '@/components/SueTyping.tsx'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useSueOpensRecipes } from '@/lib/useSueOpensRecipes.ts'
+import { useSueSetsTimers } from '@/lib/useSueSetsTimers.ts'
 
 // The conversation with Sue (the agent in agent/). It reads like texting: only what each side
 // said. Tool calls and error details stay out of sight; Agent Runs on Vercel has them. The
@@ -16,6 +17,7 @@ import { useSueOpensRecipes } from '@/lib/useSueOpensRecipes.ts'
 export default function SueChat({ onRecipeOpened }: { onRecipeOpened?: () => void }) {
   const agent = useEveAgent()
   useSueOpensRecipes(agent.messages, onRecipeOpened)
+  useSueSetsTimers(agent.messages)
   // A failure sets `error` but leaves the status as it was.
   const busy = agent.status !== 'idle' && !agent.error
 

@@ -123,7 +123,7 @@ export default function SuePane() {
         aria-orientation="vertical"
         aria-label="Resize Sue's pane"
         aria-valuemin={MIN_WIDTH}
-        aria-valuemax={maxWidth()}
+        aria-valuemax={open ? maxWidth() : undefined}
         aria-valuenow={width}
         onKeyDown={onHandleKey}
         onPointerDown={(event) => {
