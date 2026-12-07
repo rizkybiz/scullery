@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "test": "node --test",
+    "eval:sue": "eve eval",
     "gen:api": "openapi-typescript ../../services/api/openapi.json -o src/lib/api/schema.d.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

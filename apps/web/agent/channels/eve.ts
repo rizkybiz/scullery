@@ -1,5 +1,5 @@
-import { type AuthFn, ForbiddenError } from 'eve/channels/auth'
-import { eveChannel } from 'eve/channels/eve'
+import { type AuthFn, ForbiddenError, localDev } from 'eve/channels/auth'
+import { type EveAuthFn, eveChannel } from 'eve/channels/eve'
 import { authSecret, sessionCookie } from '../../src/lib/auth/cookie.ts'
 import { verifySession } from '../../src/lib/auth/session.ts'
 import { isSueEnabled } from '../../src/lib/utils.ts'
@@ -25,4 +25,12 @@ function cookieValue(header: string | null, name: string): string | undefined {
   return pair?.slice(name.length + 1)
 }
 
-export default eveChannel({ auth: [appSession] })
+// The evals (`npm run eval:sue`) run against a local server and replace Sue's tools with fixed
+// answers. localDev() admits only a local `eve dev` or `eve eval` process, never a deployment,
+// so this opens nothing in production.
+const evalRunner: EveAuthFn = async (request) => {
+  const caller = await localDev()(request)
+  return caller ? { ...caller, allowToolStubs: true } : null
+}
+
+export default eveChannel({ auth: [appSession, evalRunner] })
