@@ -87,9 +87,14 @@ export function SueButton() {
   )
 }
 
+// On a phone the pane covers the page, so it steps aside when Sue opens a recipe.
+function closeOnPhones() {
+  if (!window.matchMedia('(min-width: 768px)').matches) setOpen(false)
+}
+
+// Closing only hides the pane, so the conversation is still there when it is opened again.
 export default function SuePane() {
   const { open, width } = useSue()
-  if (!open) return null
 
   function onHandleKey(event: KeyboardEvent) {
     // The pane is on the right, so moving its edge left makes it wider.
@@ -110,7 +115,7 @@ export default function SuePane() {
       aria-label="Sue, your sous chef"
       onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
       style={{ '--sue-width': `clamp(${MIN_WIDTH}px, ${width}px, 50vw)` } as CSSProperties}
-      className="fixed inset-0 z-50 flex bg-background md:sticky md:inset-auto md:top-0 md:z-auto md:h-dvh md:w-(--sue-width) md:shrink-0 md:self-start"
+      className={`fixed inset-0 z-50 ${open ? 'flex' : 'hidden'} bg-background md:sticky md:inset-auto md:top-0 md:z-auto md:h-dvh md:w-(--sue-width) md:shrink-0 md:self-start`}
     >
       <div
         role="separator"
@@ -150,7 +155,7 @@ export default function SuePane() {
             <X aria-hidden="true" />
           </Button>
         </div>
-        <SueChat />
+        <SueChat onRecipeOpened={closeOnPhones} />
       </div>
     </aside>
   )

@@ -13,9 +13,9 @@ import { useSueOpensRecipes } from '@/lib/useSueOpensRecipes.ts'
 // said. Tool calls and error details stay out of sight; Agent Runs on Vercel has them. The
 // browser calls /eve/v1/... on this site, so the session cookie goes along. Closing the pane
 // starts a new conversation.
-export default function SueChat() {
+export default function SueChat({ onRecipeOpened }: { onRecipeOpened?: () => void }) {
   const agent = useEveAgent()
-  useSueOpensRecipes(agent.messages)
+  useSueOpensRecipes(agent.messages, onRecipeOpened)
   // A failure sets `error` but leaves the status as it was.
   const busy = agent.status !== 'idle' && !agent.error
 
