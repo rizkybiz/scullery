@@ -14,6 +14,7 @@ import { GatewayError } from '@ai-sdk/gateway'
 import { generateText, Output } from 'ai'
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
+import { addressBlocked } from '../net/addressBlocked.ts'
 import { FatalError, RetryableError } from 'workflow'
 import { z } from 'zod'
 import type { NewRecipe } from '../api/recipes.ts'
@@ -187,44 +188,6 @@ async function checkUrl(text: string): Promise<URL> {
     throw new PageFetchError('That address is not a public web site.')
   }
   return url
-}
-
-function addressBlocked(address: string): boolean {
-  const family = isIP(address)
-  if (family === 4) return ipv4Blocked(address)
-  if (family === 6) return ipv6Blocked(address)
-  return true
-}
-
-function ipv4Blocked(address: string): boolean {
-  const [a, b] = address.split('.').map(Number) as [number, number, number, number]
-  return (
-    a === 0 || // "this" network
-    a === 10 || // private
-    a === 127 || // loopback
-    (a === 100 && b >= 64 && b <= 127) || // carrier-grade NAT
-    (a === 169 && b === 254) || // link-local, including cloud metadata 169.254.169.254
-    (a === 172 && b >= 16 && b <= 31) || // private
-    (a === 192 && b === 168) || // private
-    (a === 192 && b === 0) || // IETF protocol assignments, 192.0.0.0/24 and 192.0.2.0/24 docs
-    (a === 198 && (b === 18 || b === 19)) || // benchmarking
-    a >= 224 // multicast, reserved, broadcast
-  )
-}
-
-function ipv6Blocked(address: string): boolean {
-  const lower = address.toLowerCase()
-  if (lower === '::' || lower === '::1') return true // unspecified, loopback
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(lower) // IPv4-mapped
-  if (mapped) return ipv4Blocked(mapped[1]!)
-  return (
-    lower.startsWith('fc') || // unique local fc00::/7
-    lower.startsWith('fd') ||
-    /^fe[89ab]/.test(lower) || // link-local fe80::/10
-    lower.startsWith('ff') || // multicast
-    lower.startsWith('2001:db8') || // documentation
-    lower.startsWith('64:ff9b') // NAT64, which can reach IPv4 private space
-  )
 }
 
 // failure turns a refusal into a message that says what to do next. Many recipe sites put bot
@@ -417,6 +380,23 @@ async function structure(source: ImportSource, units: Unit[]): Promise<Structure
   'use step'
   try {
     const result = await structureRecipe(source, units)
+    // The one place the model's usage is logged, once per model call (a retried step logs again,
+    // and each of those calls costs). Same one-line JSON as audit(), which cannot be imported
+    // here because the eval script runs this file outside Next. Cost is not guessed: the
+    // generation id finds the exact charge in AI Gateway's dashboard and getGenerationInfo().
+    console.info(
+      JSON.stringify({
+        at: new Date().toISOString(),
+        event: 'import.model_call',
+        requested: result.requestedModel,
+        model: result.answeredBy,
+        provider: result.provider ?? 'unknown',
+        inputTokens: result.inputTokens ?? -1,
+        outputTokens: result.outputTokens ?? -1,
+        ms: result.ms,
+        generationId: result.generationId ?? 'unknown',
+      }),
+    )
     return {
       draft: result.draft,
       model: result.answeredBy,
@@ -476,6 +456,7 @@ export async function structureRecipe(
     requestedModel: model,
     answeredBy: result.response.modelId,
     provider: providerFrom(result.providerMetadata),
+    generationId: generationIdFrom(result.providerMetadata),
     inputTokens: result.usage.inputTokens ?? null,
     outputTokens: result.usage.outputTokens ?? null,
     ms: Date.now() - started,
@@ -489,6 +470,7 @@ export type Structured = {
   requestedModel: string
   answeredBy: string
   provider: string | null
+  generationId: string | null
   inputTokens: number | null
   outputTokens: number | null
   ms: number
@@ -527,6 +509,12 @@ function providerFrom(metadata: unknown): string | null {
     if (typeof value === 'string' && value !== '') return value
   }
   return null
+}
+
+function generationIdFrom(metadata: unknown): string | null {
+  const id = (metadata as { gateway?: { generationId?: unknown } } | undefined)?.gateway
+    ?.generationId
+  return typeof id === 'string' && id !== '' ? id : null
 }
 
 // Reasoning models (the gpt-5 family) reject `temperature`: the SDK drops it with a warning on
