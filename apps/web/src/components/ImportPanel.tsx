@@ -21,9 +21,15 @@ const GIVE_UP_MS = 120_000
 // Server Action that returns a run id at once; this component then polls /api/import/<runId>,
 // because an import takes from a second to half a minute. The draft is handed to the parent,
 // which fills the recipe form with it. Nothing is saved here.
-export default function ImportPanel({ onDraft }: { onDraft: (draft: Done) => void }) {
+export default function ImportPanel({
+  onDraft,
+  initialLink,
+}: {
+  onDraft: (draft: Done) => void
+  initialLink: string
+}) {
   const [mode, setMode] = useState<'url' | 'text'>('url')
-  const [url, setUrl] = useState('')
+  const [url, setUrl] = useState(initialLink)
   const [text, setText] = useState('')
   const [started, startAction, isStarting] = useActionState<StartImportState, unknown>(
     startImportAction,

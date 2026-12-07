@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { readSavedRecipe } from '../lib/readSavedRecipe.ts'
 
 // Opens a recipe's page for the person. The tool only confirms the recipe exists and returns its
-// id: the pane in the browser does the navigating (see useSueOpensRecipes), and builds the
+// id: the pane in the browser does the navigating (see useSueToolResults), and builds the
 // address itself, so nothing the model writes becomes a link.
 export default defineTool({
   description:

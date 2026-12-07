@@ -61,3 +61,21 @@ export const nothingSaved: ToolStub[] = [
 ]
 
 export const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+
+const options = [
+  {
+    title: 'Easy Chicken Tikka Masala',
+    site: 'example-cooks.test',
+    link: 'https://example-cooks.test/tikka',
+  },
+  {
+    title: 'Weeknight Tikka Masala',
+    site: 'kitchen-notes.test',
+    link: 'https://kitchen-notes.test/tikka-masala',
+  },
+]
+
+export const onlineRecipes: ToolStub[] = [
+  { id: 'web', tool: 'search_online_recipes', outcome: { response: { options } } },
+  { id: 'prepare', tool: 'prepare_import', outcome: { response: { link: options[1]!.link } } },
+]
