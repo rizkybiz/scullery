@@ -20,3 +20,4 @@ crash.log
 # eve's local build cache, logs and traces.
 .eve
 .output
+.vercel
