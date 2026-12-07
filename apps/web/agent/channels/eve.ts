@@ -1,8 +1,11 @@
 import { type AuthFn, ForbiddenError, localDev } from 'eve/channels/auth'
-import { type EveAuthFn, eveChannel } from 'eve/channels/eve'
+import { defaultEveAuth, type EveAuthFn, eveChannel } from 'eve/channels/eve'
 import { authSecret, sessionCookie } from '../../src/lib/auth/cookie.ts'
 import { verifySession } from '../../src/lib/auth/session.ts'
+import { getApi } from '../../src/lib/api/client.ts'
+import { contextFor, readPageState } from '../../src/lib/sueContext.ts'
 import { isSueEnabled } from '../../src/lib/utils.ts'
+import { recipeForModel } from '../lib/recipeForModel.ts'
 
 // Who may talk to Sue: someone signed in to the app, shown by the same session cookie the
 // pages use. There is no other way in (no localDev(), no vercelOidc()), so every conversation
@@ -33,4 +36,30 @@ const evalRunner: EveAuthFn = async (request) => {
   return caller ? { ...caller, allowToolStubs: true } : null
 }
 
-export default eveChannel({ auth: [appSession, evalRunner] })
+// With each message the page sends where the person is. When that is a recipe, the saved recipe
+// is read here, from the API, and given to Sue for that turn: she answers about the page
+// without a tool call, and what she reads is never text the browser supplied. If it cannot be
+// read she is still told which recipe, and falls back to her tools.
+async function turnContext(clientContext: unknown): Promise<string[]> {
+  const state = readPageState(clientContext)
+  let recipeJson: string | null = null
+  if (state.page === 'recipe') {
+    try {
+      const { data } = await getApi().GET('/recipes/{id}', {
+        params: { path: { id: state.recipeId } },
+        signal: AbortSignal.timeout(5000),
+      })
+      if (data) recipeJson = JSON.stringify(recipeForModel(data))
+    } catch (error) {
+      console.error('Could not read the recipe on the page for Sue', error)
+    }
+  }
+  return contextFor(state, recipeJson)
+}
+
+export default eveChannel({
+  auth: [appSession, evalRunner],
+  async onMessage(ctx) {
+    return { auth: defaultEveAuth(ctx), clientContext: await turnContext(ctx.eve.clientContext) }
+  },
+})

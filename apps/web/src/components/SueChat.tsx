@@ -8,8 +8,7 @@ import SueBubble from '@/components/SueBubble.tsx'
 import SueTyping from '@/components/SueTyping.tsx'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useOpenRecipes } from '@/lib/openRecipes.ts'
-import { pageContext } from '@/lib/sueContext.ts'
+import { pageState } from '@/lib/sueContext.ts'
 import { startTimer } from '@/lib/timers.ts'
 import { useSueToolResults } from '@/lib/useSueToolResults.ts'
 import { webAddress } from '@/lib/utils.ts'
@@ -23,7 +22,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export default function SueChat({ onRecipeOpened }: { onRecipeOpened?: () => void }) {
   const agent = useEveAgent()
   const router = useRouter()
-  const openRecipes = useOpenRecipes()
   // What Sue's tools do on the page. The addresses are built here from checked values, so
   // nothing the model writes becomes a link.
   useSueToolResults(agent.messages, {
@@ -74,8 +72,7 @@ export default function SueChat({ onRecipeOpened }: { onRecipeOpened?: () => voi
     form.reset()
     // A failure shows through agent.error below.
     // Where the person is, read when they send, not when the pane was opened.
-    const titles = new Map(openRecipes.map((recipe) => [recipe.id.toLowerCase(), recipe.title]))
-    const clientContext = pageContext(window.location.pathname, titles)
+    const clientContext = pageState(window.location.pathname)
     agent.send(message, { clientContext }).catch(() => {})
   }
 
