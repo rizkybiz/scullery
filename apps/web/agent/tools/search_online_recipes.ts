@@ -2,15 +2,22 @@ import { gateway } from '@ai-sdk/gateway'
 import { generateText } from 'ai'
 import { defineTool } from 'eve/tools'
 import { z } from 'zod'
+import { fetchPage } from '../../src/lib/net/fetchPage.ts'
+import { ratingFromHtml } from '../../src/lib/recipeRating.ts'
 import { webAddress } from '../../src/lib/utils.ts'
 
-// Finds recipes on the web through AI Gateway's Perplexity search. Only titles and addresses
-// come back: the page excerpts are other people's text and stay out of Sue's context, so a page
-// cannot give her instructions. The person picks one, and importing still goes through the
-// import form (prepare_import), not through this tool.
+const MAX_OPTIONS = 5
+// Reading a rating is a nicety: a slow or blocking site just shows without one.
+const RATING_TIMEOUT_MS = 5000
+
+// Finds recipes on the web through AI Gateway's Perplexity search, in English. Only titles and
+// addresses come back from the search: the page excerpts are other people's text and stay out of
+// Sue's context, so a page cannot give her instructions. Each page is then fetched (with the
+// import's guard against requests to private addresses) only to read the rating its site states.
+// The person picks one, and importing still goes through the import form (prepare_import).
 export default defineTool({
   description:
-    'Search the web for recipes the person does not have saved. Returns up to five options, each with a title, a site and a link. Use only when they ask to find or look up a new recipe online. Pass the link unchanged to prepare_import.',
+    'Search the web for English-language recipes the person does not have saved. Returns up to five options, each with a title, a site, a link and, when the site states one, a rating out of 5 with the number of ratings. Use only when they ask to find or look up a new recipe online. Pass the link unchanged to prepare_import.',
   inputSchema: z.object({ query: z.string().min(2).max(100) }),
   async execute({ query }, ctx) {
     if (!ctx.session.auth.current) throw new Error('Nobody is signed in.')
@@ -18,7 +25,11 @@ export default defineTool({
       model: 'openai/gpt-5-nano',
       prompt: `Search the web once for: ${query} recipe`,
       tools: {
-        perplexity_search: gateway.tools.perplexitySearch({ maxResults: 6, maxTokensPerPage: 256 }),
+        perplexity_search: gateway.tools.perplexitySearch({
+          maxResults: 8,
+          maxTokensPerPage: 256,
+          searchLanguageFilter: ['en'],
+        }),
       },
       abortSignal: ctx.abortSignal,
     })
@@ -33,7 +44,20 @@ export default defineTool({
         return { title: item.title.slice(0, 100), site: new URL(link).hostname, link }
       })
       .filter((option) => option !== null)
-      .slice(0, 5)
-    return { options }
+      .slice(0, MAX_OPTIONS)
+    return {
+      options: await Promise.all(
+        options.map(async (option) => ({ ...option, rating: await readRating(option.link) })),
+      ),
+    }
   },
 })
+
+async function readRating(link: string) {
+  try {
+    const page = await fetchPage(link, { timeoutMs: RATING_TIMEOUT_MS })
+    return ratingFromHtml(page.html)
+  } catch {
+    return null
+  }
+}

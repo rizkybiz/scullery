@@ -67,11 +67,13 @@ const options = [
     title: 'Easy Chicken Tikka Masala',
     site: 'example-cooks.test',
     link: 'https://example-cooks.test/tikka',
+    rating: { value: 4.8, count: 1203 },
   },
   {
     title: 'Weeknight Tikka Masala',
     site: 'kitchen-notes.test',
     link: 'https://kitchen-notes.test/tikka-masala',
+    rating: null,
   },
 ]
 

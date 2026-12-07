@@ -1,5 +1,5 @@
 import { defineEval } from 'eve/evals'
-import { includes } from 'eve/evals/expect'
+import { includes, satisfies } from 'eve/evals/expect'
 import { onlineRecipes } from './fixtures.ts'
 
 export default defineEval({
@@ -11,6 +11,14 @@ export default defineEval({
     found.calledTool('search_online_recipes')
     found.notCalledTool('prepare_import')
     t.check(found.reply, includes(/Easy Chicken Tikka Masala/i))
+    t.check(found.reply, includes(/4\.8/))
+    t.check(
+      found.reply ?? '',
+      satisfies(
+        (reply: string) => !/Weeknight Tikka Masala[^\n]*[0-9]\.[0-9]/.test(reply),
+        'invents no rating for the unrated option',
+      ),
+    )
 
     const chosen = await session.send('The second one please.')
     chosen.expectOk()
