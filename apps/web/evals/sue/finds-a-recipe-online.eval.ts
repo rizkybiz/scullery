@@ -20,6 +20,16 @@ export default defineEval({
       ),
     )
 
+    // Only the site that blocks automatic visits gets its link written out.
+    t.check(found.reply, includes('https://guarded-eats.test/classic-tikka'))
+    t.check(
+      found.reply ?? '',
+      satisfies(
+        (reply: string) => !reply.includes('example-cooks.test/'),
+        'writes out no link for an option that can be imported',
+      ),
+    )
+
     const chosen = await session.send('The second one please.')
     chosen.expectOk()
     chosen.calledTool('prepare_import', {

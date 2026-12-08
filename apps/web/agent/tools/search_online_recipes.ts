@@ -2,7 +2,7 @@ import { gateway } from '@ai-sdk/gateway'
 import { generateText } from 'ai'
 import { defineTool } from 'eve/tools'
 import { z } from 'zod'
-import { fetchPage } from '../../src/lib/net/fetchPage.ts'
+import { fetchPage, PageFetchError } from '../../src/lib/net/fetchPage.ts'
 import { ratingFromHtml } from '../../src/lib/recipeRating.ts'
 import { webAddress } from '../../src/lib/utils.ts'
 
@@ -17,7 +17,7 @@ const RATING_TIMEOUT_MS = 5000
 // The person picks one, and importing still goes through the import form (prepare_import).
 export default defineTool({
   description:
-    'Search the web for English-language recipes the person does not have saved. Returns up to five options, each with a title, a site, a link and, when the site states one, a rating out of 5 with the number of ratings. Use only when they ask to find or look up a new recipe online. Pass the link unchanged to prepare_import.',
+    'Search the web for English-language recipes the person does not have saved. Returns up to five options, each with a title, a site, a link and, when the site states one, a rating out of 5 with the number of ratings, and refusesImport when the site blocks automatic visits. Use only when they ask to find or look up a new recipe online. Pass the link unchanged to prepare_import.',
   inputSchema: z.object({ query: z.string().min(2).max(100) }),
   async execute({ query }, ctx) {
     if (!ctx.session.auth.current) throw new Error('Nobody is signed in.')
@@ -47,17 +47,19 @@ export default defineTool({
       .slice(0, MAX_OPTIONS)
     return {
       options: await Promise.all(
-        options.map(async (option) => ({ ...option, rating: await readRating(option.link) })),
+        options.map(async (option) => ({ ...option, ...(await readPage(option.link)) })),
       ),
     }
   },
 })
 
-async function readRating(link: string) {
+// What the page tells us: its rating, and whether the site refuses automatic visits (then the
+// import cannot read it either, and the person has to open the link themselves).
+async function readPage(link: string) {
   try {
     const page = await fetchPage(link, { timeoutMs: RATING_TIMEOUT_MS })
-    return ratingFromHtml(page.html)
-  } catch {
-    return null
+    return { rating: ratingFromHtml(page.html), refusesImport: false }
+  } catch (error) {
+    return { rating: null, refusesImport: error instanceof PageFetchError && error.refused }
   }
 }

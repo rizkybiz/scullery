@@ -68,12 +68,21 @@ const options = [
     site: 'example-cooks.test',
     link: 'https://example-cooks.test/tikka',
     rating: { value: 4.8, count: 1203 },
+    refusesImport: false,
   },
   {
     title: 'Weeknight Tikka Masala',
     site: 'kitchen-notes.test',
     link: 'https://kitchen-notes.test/tikka-masala',
     rating: null,
+    refusesImport: false,
+  },
+  {
+    title: 'Classic Tikka Masala',
+    site: 'guarded-eats.test',
+    link: 'https://guarded-eats.test/classic-tikka',
+    rating: null,
+    refusesImport: true,
   },
 ]
 

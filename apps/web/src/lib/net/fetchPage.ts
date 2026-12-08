@@ -39,10 +39,13 @@ export class PageFetchError extends Error {
   // The message is shown to the person, so it says what went wrong in their terms. `retryable`
   // is true for what may pass on its own (a timeout, a 503), false for what will not (a 404).
   readonly retryable: boolean
-  constructor(message: string, retryable = false) {
+  // True when the site refuses automatic visits, so only a person in a browser can read it.
+  readonly refused: boolean
+  constructor(message: string, retryable = false, refused = false) {
     super(message)
     this.name = 'PageFetchError'
     this.retryable = retryable
+    this.refused = refused
   }
 }
 
@@ -131,7 +134,7 @@ async function checkUrl(text: string): Promise<URL> {
 function failure(response: Response): PageFetchError {
   const status = response.status
   if (response.headers.has('cf-mitigated') || status === 403 || status === 429) {
-    return new PageFetchError(BLOCKED_MESSAGE)
+    return new PageFetchError(BLOCKED_MESSAGE, false, true)
   }
   if (status === 401) {
     return new PageFetchError('That page needs a sign-in. ' + PASTE_INSTEAD)
