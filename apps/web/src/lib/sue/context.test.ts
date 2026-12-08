@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { contextFor, pageState, readPageState } from './sueContext.ts'
+import { contextFor, pageState, readPageState } from './context.ts'
 
 const ID = '4f1c2b7e-6a0d-4d5e-9b8a-1c2d3e4f5a6b'
 

@@ -3,7 +3,7 @@ import { defaultEveAuth, type EveAuthFn, eveChannel } from 'eve/channels/eve'
 import { authSecret, sessionCookie } from '../../src/lib/auth/cookie.ts'
 import { verifySession } from '../../src/lib/auth/session.ts'
 import { getApi } from '../../src/lib/api/client.ts'
-import { contextFor, readPageState } from '../../src/lib/sueContext.ts'
+import { contextFor, readPageState } from '../../src/lib/sue/context.ts'
 import { isSueEnabled } from '../../src/lib/utils.ts'
 import { recipeForModel } from '../lib/recipeForModel.ts'
 

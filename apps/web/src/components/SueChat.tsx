@@ -8,10 +8,10 @@ import SueBubble from '@/components/SueBubble.tsx'
 import SueTyping from '@/components/SueTyping.tsx'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { stepOn } from '@/lib/cookingStep.ts'
-import { pageState } from '@/lib/sueContext.ts'
+import { stepOn } from '@/lib/sue/cookingStep.ts'
+import { pageState } from '@/lib/sue/context.ts'
 import { startTimer } from '@/lib/timers.ts'
-import { useSueToolResults } from '@/lib/useSueToolResults.ts'
+import { useSueToolResults } from '@/lib/sue/useToolResults.ts'
 import { webAddress } from '@/lib/utils.ts'
 
 // The conversation with Sue (the agent in agent/). It reads like texting: only what each side

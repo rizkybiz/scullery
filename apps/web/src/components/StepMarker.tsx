@@ -1,6 +1,6 @@
 'use client'
 
-import { markStep, useCookingStep } from '@/lib/cookingStep.ts'
+import { markStep, useCookingStep } from '@/lib/sue/cookingStep.ts'
 import { cn } from '@/lib/utils'
 
 type Props = { recipeId: string; step: number }

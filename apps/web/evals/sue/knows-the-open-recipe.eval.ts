@@ -1,5 +1,5 @@
 import { defineEval } from 'eve/evals'
-import { pageState } from '../../src/lib/sueContext.ts'
+import { pageState } from '../../src/lib/sue/context.ts'
 import { savedChili } from './fixtures.ts'
 
 export default defineEval({
