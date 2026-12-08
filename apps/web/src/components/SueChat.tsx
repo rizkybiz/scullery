@@ -8,6 +8,7 @@ import SueBubble from '@/components/SueBubble.tsx'
 import SueTyping from '@/components/SueTyping.tsx'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { stepOn } from '@/lib/cookingStep.ts'
 import { pageState } from '@/lib/sueContext.ts'
 import { startTimer } from '@/lib/timers.ts'
 import { useSueToolResults } from '@/lib/useSueToolResults.ts'
@@ -72,7 +73,9 @@ export default function SueChat({ onRecipeOpened }: { onRecipeOpened?: () => voi
     form.reset()
     // A failure shows through agent.error below.
     // Where the person is, read when they send, not when the pane was opened.
-    const clientContext = pageState(window.location.pathname)
+    const path = window.location.pathname
+    const where = pageState(path)
+    const clientContext = where.page === 'recipe' ? pageState(path, stepOn(where.recipeId)) : where
     agent.send(message, { clientContext }).catch(() => {})
   }
 

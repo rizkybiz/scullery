@@ -34,3 +34,21 @@ test('the recipe is included when it could be read, and the id always', () => {
   assert.match(without[0]!, /4f1c2b7e/)
   assert.deepEqual(contextFor({ page: 'other' }, null), [])
 })
+
+test('the step they are cooking is checked and passed on', () => {
+  assert.deepEqual(pageState(`/recipes/${ID}`, 3), { page: 'recipe', recipeId: ID, step: 3 })
+  assert.deepEqual(readPageState({ page: 'recipe', recipeId: ID, step: 3 }), {
+    page: 'recipe',
+    recipeId: ID,
+    step: 3,
+  })
+  for (const step of [0, -1, 2.5, 'two', 9999]) {
+    assert.deepEqual(readPageState({ page: 'recipe', recipeId: ID, step }), {
+      page: 'recipe',
+      recipeId: ID,
+    })
+  }
+  const lines = contextFor({ page: 'recipe', recipeId: ID, step: 3 }, null)
+  assert.match(lines[0]!, /step 3/)
+  assert.doesNotMatch(contextFor({ page: 'recipe', recipeId: ID }, null)[0]!, /marked step/)
+})
