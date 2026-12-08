@@ -29,7 +29,8 @@ export async function proxy(request: NextRequest) {
 }
 
 // Everything except Next's own static files, the icons and web manifest in public/ (the sign-in
-// page shows them to visitors who are not signed in yet), and two platform prefixes:
+// page shows them to visitors who are not signed in yet), and these prefixes:
+// - /eve/ is Sue (agent/), which checks the session itself and answers 401 (agent/channels).
 // - /_vercel/ is served by the Vercel platform (Web Analytics' script and event endpoint).
 //   Gating it redirected the analytics script to /login for anyone not yet signed in.
 // - /.well-known/workflow/ is Workflow's internal queue delivery. A proxy that reads those
@@ -38,6 +39,6 @@ export async function proxy(request: NextRequest) {
 //   URL and being invocable only by its queue infrastructure.
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|_vercel/|\\.well-known/workflow/|favicon\\.ico$|favicon-\\d+x\\d+\\.png$|apple-touch-icon\\.png$|android-chrome-\\d+x\\d+\\.png$|site\\.webmanifest$).*)',
+    '/((?!_next/static|_next/image|_vercel/|eve/|\\.well-known/workflow/|favicon\\.ico$|favicon-\\d+x\\d+\\.png$|apple-touch-icon\\.png$|android-chrome-\\d+x\\d+\\.png$|site\\.webmanifest$).*)',
   ],
 }

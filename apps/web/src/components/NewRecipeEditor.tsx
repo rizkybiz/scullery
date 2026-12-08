@@ -21,9 +21,11 @@ type Done = Extract<ImportOutcome, { ok: true }>
 export default function NewRecipeEditor({
   units,
   importEnabled,
+  importLink,
 }: {
   units: Unit[]
   importEnabled: boolean
+  importLink: string // a link to start the import form with, or ''
 }) {
   const [draft, setDraft] = useState<{ key: number; state: RecipeFormState; from: Done } | null>(
     null,
@@ -41,7 +43,7 @@ export default function NewRecipeEditor({
   return (
     <div className="space-y-6">
       {importEnabled ? (
-        <ImportPanel onDraft={onDraft} />
+        <ImportPanel onDraft={onDraft} initialLink={importLink} />
       ) : (
         <p role="status" className="rounded-lg border bg-muted px-4 py-3 text-muted-foreground">
           {IMPORT_DISABLED_MESSAGE}
