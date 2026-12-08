@@ -1,6 +1,7 @@
 'use client'
 
 import { CircleCheck } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
 import { createRecipeAction } from '@/app/(app)/recipes/actions.ts'
 import { fromRecipe, type RecipeFormState } from '@/lib/forms/fromRecipe.ts'
@@ -18,15 +19,23 @@ type Done = Extract<ImportOutcome, { ok: true }>
 //
 // With importing switched off (READ_ONLY or IMPORT_DISABLED), the panel says so instead of
 // offering the form. That is for people; the Server Action refuses on its own either way.
-export default function NewRecipeEditor({
-  units,
-  importEnabled,
-  importLink,
-}: {
+export default function NewRecipeEditor(props: EditorProps) {
+  // Next keeps a page you leave, hidden, with everything typed into it, and shows it again on
+  // the next visit. For this page that brought back an old link and a half-filled form. The
+  // router's bfcacheId changes on every fresh visit (a link, a button, Sue opening the import
+  // form) and stays the same for the browser's Back and Forward, so a visit starts clean
+  // while Back still gives you your work.
+  const { bfcacheId } = useRouter()
+  return <Editor key={bfcacheId} {...props} />
+}
+
+type EditorProps = {
   units: Unit[]
   importEnabled: boolean
   importLink: string // a link to start the import form with, or ''
-}) {
+}
+
+function Editor({ units, importEnabled, importLink }: EditorProps) {
   const [draft, setDraft] = useState<{ key: number; state: RecipeFormState; from: Done } | null>(
     null,
   )
