@@ -4,16 +4,16 @@ import { notFound } from 'next/navigation'
 import { Fragment, Suspense } from 'react'
 import BackLink from '@/components/BackLink.tsx'
 import RecipeActions from '@/components/RecipeActions.tsx'
+import ScaledIngredients from '@/components/ScaledIngredients.tsx'
 import RememberOpenRecipe from '@/components/RememberOpenRecipe.tsx'
 import StepMarker from '@/components/StepMarker.tsx'
 import StepTimer from '@/components/StepTimer.tsx'
 import WritersOnly from '@/components/WritersOnly.tsx'
 import { Badge } from '@/components/ui/badge'
-import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { getRecipe, type Recipe } from '@/lib/api/recipes.ts'
 import { requireSession } from '@/lib/auth/dal.ts'
-import { groupBySection, ingredientLine, webAddress } from '@/lib/utils.ts'
+import { groupBySection, webAddress } from '@/lib/utils.ts'
 
 type RecipeResult =
   { state: 'success'; recipe: Recipe | null } | { state: 'error'; message: string }
@@ -125,40 +125,7 @@ async function RecipeView({ params }: { params: PageProps<'/recipes/[id]'>['para
       </header>
 
       {recipe.ingredients.length > 0 && (
-        <section aria-labelledby="ingredients" className="space-y-3">
-          <h2 id="ingredients">Ingredients</h2>
-          <Card className="gap-0 py-2">
-            {/* Consecutive lines under the same heading form one list. `key` tells React which
-                row is which across renders: use the id, never the index. */}
-            {groupBySection(recipe.ingredients).map((group) => (
-              <Fragment key={group.items[0]!.id}>
-                {group.section && <h3 className={SECTION}>{group.section}</h3>}
-                <ul className="divide-y">
-                  {group.items.map((ingredient) => {
-                    const line = ingredientLine(ingredient)
-                    return (
-                      <li key={ingredient.id} className="flex gap-3 px-4 py-2.5">
-                        {/* The amount in its own column, so the names line up. */}
-                        <span className="w-24 shrink-0 font-medium tabular-nums">
-                          {line.amount}
-                        </span>
-                        <span>
-                          {line.text}
-                          {line.extras.length > 0 && (
-                            <span className="text-muted-foreground">
-                              {' '}
-                              ({line.extras.join(', ')})
-                            </span>
-                          )}
-                        </span>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </Fragment>
-            ))}
-          </Card>
-        </section>
+        <ScaledIngredients ingredients={recipe.ingredients} servings={recipe.servings} />
       )}
 
       {recipe.steps.length > 0 && (

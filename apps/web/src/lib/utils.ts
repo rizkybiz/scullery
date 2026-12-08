@@ -158,6 +158,11 @@ const FRACTIONS: Record<string, string> = {
   '0.33': '⅓',
   '0.67': '⅔',
   '0.125': '⅛',
+  '0.375': '⅜',
+  '0.625': '⅝',
+  '0.875': '⅞',
+  '0.17': '⅙',
+  '0.83': '⅚',
 }
 
 // formatQuantity writes 0.5 as ½ and 1.5 as 1½, the common kitchen fractions; anything else as a
