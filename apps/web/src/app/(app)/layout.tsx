@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from 'react'
 import ApiStatus from '@/components/ApiStatus.tsx'
 import OpenRecipesStrip from '@/components/OpenRecipesStrip.tsx'
 import SuePane, { SueButton } from '@/components/SuePane.tsx'
+import TimersBar from '@/components/TimersBar.tsx'
 import UserMenu from '@/components/UserMenu.tsx'
 import { isSueEnabled } from '@/lib/utils.ts'
 
@@ -35,6 +36,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </header>
 
       <OpenRecipesStrip />
+      <TimersBar />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
 
