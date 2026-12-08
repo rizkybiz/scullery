@@ -37,6 +37,7 @@
     "next-env.d.ts",
     "src",
     "scripts",
+    "agent",
     "evals",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"

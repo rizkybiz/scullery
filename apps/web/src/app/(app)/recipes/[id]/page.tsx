@@ -5,6 +5,7 @@ import { Fragment, Suspense } from 'react'
 import BackLink from '@/components/BackLink.tsx'
 import RecipeActions from '@/components/RecipeActions.tsx'
 import RememberOpenRecipe from '@/components/RememberOpenRecipe.tsx'
+import StepMarker from '@/components/StepMarker.tsx'
 import StepTimer from '@/components/StepTimer.tsx'
 import WritersOnly from '@/components/WritersOnly.tsx'
 import { Badge } from '@/components/ui/badge'
@@ -170,11 +171,7 @@ async function RecipeView({ params }: { params: PageProps<'/recipes/[id]'>['para
               <ol start={group.start} className="space-y-4">
                 {group.items.map((step, index) => (
                   <li key={step.id} className="flex gap-4">
-                    {/* The number is real text, not aria-hidden: without list markers (the reset
-                        removes them) some screen readers would not announce the step number. */}
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-display font-semibold text-primary-foreground">
-                      {group.start + index}
-                    </span>
+                    <StepMarker recipeId={recipe.id} step={group.start + index} />
                     <div className="space-y-2 pt-1">
                       <p>{step.instruction}</p>
                       {step.timer_seconds !== null && (

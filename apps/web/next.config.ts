@@ -1,3 +1,4 @@
+import { withEve } from 'eve/next'
 import type { NextConfig } from 'next'
 import { withWorkflow } from 'workflow/next'
 
@@ -18,4 +19,6 @@ const config: NextConfig = {
 
 // withWorkflow compiles "use workflow" and "use step" functions and adds Workflow's
 // internal routes under /.well-known/workflow/ (kept out of proxy.ts, see there).
-export default withWorkflow(config)
+//
+// withEve runs the agent in agent/ beside the app, answering /eve/v1/*.
+export default withEve(withWorkflow(config))

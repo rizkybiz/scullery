@@ -2,10 +2,11 @@
 
 import { ChefHat, X } from 'lucide-react'
 import { useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react'
+import SueChat from '@/components/SueChat.tsx'
 import { Button } from '@/components/ui/button'
 
-// Sue, the sous chef: a pane on the right of every signed-in page. This is the empty shell;
-// the chat will go where the placeholder is.
+// Sue, the sous chef: a pane on the right of every signed-in page, holding the chat
+// (SueChat).
 //
 // On a wide screen it sits beside the page, which gets narrower, and its left edge can be
 // dragged (or moved with the arrow keys) to resize it. On a narrow screen it covers the page.
@@ -86,9 +87,14 @@ export function SueButton() {
   )
 }
 
+// On a phone the pane covers the page, so it steps aside when Sue opens a recipe.
+function closeOnPhones() {
+  if (!window.matchMedia('(min-width: 768px)').matches) setOpen(false)
+}
+
+// Closing only hides the pane, so the conversation is still there when it is opened again.
 export default function SuePane() {
   const { open, width } = useSue()
-  if (!open) return null
 
   function onHandleKey(event: KeyboardEvent) {
     // The pane is on the right, so moving its edge left makes it wider.
@@ -109,7 +115,7 @@ export default function SuePane() {
       aria-label="Sue, your sous chef"
       onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
       style={{ '--sue-width': `clamp(${MIN_WIDTH}px, ${width}px, 50vw)` } as CSSProperties}
-      className="fixed inset-0 z-50 flex bg-background md:sticky md:inset-auto md:top-0 md:z-auto md:h-dvh md:w-(--sue-width) md:shrink-0 md:self-start"
+      className={`fixed inset-0 z-50 ${open ? 'flex' : 'hidden'} bg-background md:sticky md:inset-auto md:top-0 md:z-auto md:h-dvh md:w-(--sue-width) md:shrink-0 md:self-start`}
     >
       <div
         role="separator"
@@ -117,7 +123,7 @@ export default function SuePane() {
         aria-orientation="vertical"
         aria-label="Resize Sue's pane"
         aria-valuemin={MIN_WIDTH}
-        aria-valuemax={maxWidth()}
+        aria-valuemax={open ? maxWidth() : undefined}
         aria-valuenow={width}
         onKeyDown={onHandleKey}
         onPointerDown={(event) => {
@@ -149,12 +155,7 @@ export default function SuePane() {
             <X aria-hidden="true" />
           </Button>
         </div>
-        <div className="flex flex-1 items-center justify-center overflow-y-auto px-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            Sue, your sous chef, isn&apos;t in the kitchen yet. Soon you can ask for recipes,
-            changes, bigger batches and timers here.
-          </p>
-        </div>
+        <SueChat onRecipeOpened={closeOnPhones} />
       </div>
     </aside>
   )
