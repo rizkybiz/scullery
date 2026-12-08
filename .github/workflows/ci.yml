@@ -45,6 +45,8 @@ jobs:
         run: npm run lint
       - name: format
         run: npm run format:check
+      - name: test
+        run: npm test
       # The API's types are generated from its OpenAPI document. Regenerating must change
       # nothing: otherwise the app is typed against an API that no longer exists.
       - name: API types match openapi.json
